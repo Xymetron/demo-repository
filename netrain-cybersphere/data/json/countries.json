@@ -1,0 +1,35 @@
+[
+  {
+    "id": "ad0e8590-f4aa-4f64-8ad4-5d6790c22a9c",
+    "data": {
+      "id": "ad0e8590-f4aa-4f64-8ad4-5d6790c22a9c",
+      "name": "ایران",
+      "currency": "ایران Coin",
+      "treasury": 1000,
+      "citizenCount": 1,
+      "governmentType": "democracy",
+      "leader": "15b3d332-0c5a-4cfa-bee8-011f34fc1ee7",
+      "alliesCount": 0,
+      "enemiesCount": 0,
+      "warsCount": 0,
+      "lawsCount": 0,
+      "createdAt": 1787506760606,
+      "citizens": [
+        "15b3d332-0c5a-4cfa-bee8-011f34fc1ee7"
+      ],
+      "government": {
+        "type": "democracy",
+        "president": "15b3d332-0c5a-4cfa-bee8-011f34fc1ee7",
+        "king": null,
+        "primeMinister": null,
+        "ministers": [],
+        "parliament": []
+      },
+      "laws": [],
+      "allies": [],
+      "enemies": [],
+      "wars": [],
+      "treaties": []
+    }
+  }
+]

@@ -1,238 +1,159 @@
-# Netrain Cybersphere - Multiverse Simulation
+# Netrain Cybersphere - Complete Telegram Bot
 
-## 🌐 Project Overview
+## 🌐 Overview
 
-**Netrain Cybersphere** is a blockchain-based multiverse simulation that recreates real-world political, economic, and social structures. The Telegram bot is just one interface to this expansive ecosystem.
+**Netrain Cybersphere** is a multiverse simulation game built on blockchain technology, accessible through Telegram bot and other interfaces. It recreates real-world political, economic, and social structures in a gamified environment.
 
-## 🏗️ Architecture
+## ✨ Features
 
-### Core Layers
+### Core Systems
+- **User System**: Birth, life, death, and rebirth mechanics
+- **Country System**: Create nations with governments, currencies, and laws
+- **Family System**: Marriage, children, and orphanages
+- **Economic System**: Jobs, banks, taxes, and wealth management
+- **Healthcare System**: Public and private hospitals
+- **Judicial System**: Courts, prisons, and bail system
+- **International Organizations**: UN, IAEA, Interpol with donation-based leadership
+- **Battle System**: PvP combat, assassination, and wars
+- **Hero/Villain System**: Magic and science power paths
 
-1. **Social-Political Simulation** - 1:1 replication of real-world structures
-2. **Decentralized Infrastructure** - Blockchain + Central API + Multiple Interfaces
-3. **Superhero Narrative** - Heroes, villains, power acquisition, multi-scale conflicts
-
-### Technical Stack
-
-- **Runtime**: Node.js
-- **Bot Framework**: Telegraf (Telegram Bot API)
-- **Storage**: In-memory (development) → Blockchain (production)
-- **API**: RESTful central API for all interfaces
-
-## 📋 Features Implemented
-
-### ✅ Current Implementation
-
-- **User System**
-  - Birth/rebirth mechanics
-  - Health, wealth, age tracking
-  - Family relationships
-  - Life/death cycles
-
-- **Country System**
-  - Create nations with unique currencies
-  - Government structures (democracy, monarchy, etc.)
-  - Treasury management
-  - Citizen registration
-
-- **International Organizations**
-  - UN-like organizations
-  - Donation-based presidency
-  - Democratic voting system
-  - Member countries
-
-- **Healthcare System**
-  - Public hospitals (free, waiting time)
-  - Private hospitals (paid, instant)
-  - Patient management
-
-- **Judicial System**
-  - Court cases
-  - Prison system
-  - Bail payment mechanism
-
-- **Family System**
-  - Marriage and children
-  - Orphanages
-  - Adoption mechanisms
-
-### 🚧 Coming Soon
-
-- Blockchain integration
-- Job system
-- Economic trading
-- Superhero/villain mechanics
-- Magic/technology power paths
-- Multi-world (multiverse) support
-- 3D interface
-- Web/mobile apps
+### Technical Architecture
+- **Modular Design**: Separated models, services, handlers, and keyboards
+- **Persistent Storage**: JSON-based state saving/loading
+- **API Ready**: Central API for multiple interface support
+- **Blockchain Ready**: Designed for future blockchain integration
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-
 - Node.js v16+
-- npm
+- npm or yarn
 - Telegram Bot Token
 
 ### Installation
 
 ```bash
-# Clone the repository
 cd netrain-cybersphere
-
-# Install dependencies
 npm install
-
-# Create .env file with your bot token
-echo "BOT_TOKEN=your_telegram_bot_token_here" > .env
-
-# Start the bot
-node index.js
 ```
 
-### Bot Commands
+### Configuration
+
+Create a `.env` file:
+
+```env
+BOT_TOKEN=your_telegram_bot_token_here
+API_PORT=3000
+NODE_ENV=development
+```
+
+### Run the Bot
+
+```bash
+npm start
+```
+
+## 📱 Bot Commands
 
 | Command | Description |
 |---------|-------------|
 | `/start` | Start the game |
-| `/status` | Check your status |
-| `/create_country [name]` | Create a new country |
-| `/hospital` | Access hospital services |
-| `/organizations` | View international organizations |
-| `/help` | Show available commands |
+| `/menu` | Show main menu |
+| `/help` | Show help message |
 
-## 📖 Game Mechanics
+## 🎮 Menu Options
+
+### Main Menu
+- 👤 Profile - View your status
+- 🏥 Hospital - Healthcare services
+- 💼 Job - Employment options
+- 🏦 Bank - Financial services
+- 👨‍👩‍👧‍👦 Family - Manage family
+- 🏛️ Country - Nation management
+- ⚖️ Court - Legal system
+- 🌍 Organizations - International bodies
+- ⚔️ Battle - Combat system
+- 🦸 Heroes - Power acquisition
+- 🔄 Rebirth - Start anew
+- ❓ Help - Game guide
+
+## 📁 Project Structure
+
+```
+netrain-cybersphere/
+├── index.js                 # Main entry point
+├── api.js                   # REST API server
+├── package.json             # Dependencies
+├── .env                     # Environment variables
+├── bot/
+│   ├── handlers/
+│   │   └── BotHandler.js    # Main bot logic
+│   └── keyboards/
+│       └── index.js         # All keyboard layouts
+├── core/
+│   ├── models/
+│   │   ├── User.js          # User model
+│   │   ├── Country.js       # Country model
+│   │   ├── Organization.js  # Int'l organization model
+│   │   └── Family.js        # Family model
+│   └── services/
+│       └── GameStateManager.js  # State management
+├── data/
+│   └── json/                # Saved game state
+└── README.md                # This file
+```
+
+## 🎯 Game Mechanics
 
 ### Birth & Rebirth
+- New users start as newborns
+- Must join a family or go to orphanage
+- Rebirth costs 1000 coins (after death)
 
-New users enter as newborns and must:
-1. Join an existing family, OR
-2. Go to an orphanage, OR
-3. Create a new country (if first user)
+### Countries
+- Create with custom name and currency
+- Government types: Democracy, Monarchy, Dictatorship
+- Treasury managed through taxes and fees
+- Can form alliances and declare wars
 
 ### Healthcare
+- **Public Hospital**: Free treatment, 5-minute wait
+- **Private Hospital**: Instant treatment, 1000 coins
 
-- **Public Hospital**: Free treatment with waiting time
-- **Private Hospital**: Instant treatment for 1000 coins
+### Power System
+- **Magic Path**: Supernatural abilities through magic schools
+- **Science Path**: Advanced technology through universities
+- Power level increases with training
 
-### Judicial System
-
-- Courts handle criminal cases
-- Prisons hold convicted individuals
-- Bail system allows early release for payment
-- Revenue goes to government treasury
-
-### International Relations
-
-- Countries can form alliances
-- International organizations exist (UN, IAEA, Interpol, etc.)
-- Top donor becomes organization president
-- President has managerial role but no veto power
+### International Organizations
+- President = highest donor
+- Democratic voting on agenda items
+- Members: Countries with representation
 
 ## 🔮 Future Roadmap
 
-### Phase 1: Core Systems (Current)
-- [x] Basic user lifecycle
-- [x] Country creation
-- [x] Hospital system
-- [ ] Complete family system
-- [ ] Job market
-
-### Phase 2: Economy & Politics
-- [ ] Taxation system
-- [ ] Company creation
-- [ ] Trade between countries
-- [ ] Elections
-- [ ] Laws & legislation
-
-### Phase 3: Conflict & Combat
-- [ ] PvP mechanics
-- [ ] Military system
-- [ ] Crime & law enforcement
-- [ ] Terrorism & counter-terrorism
-
-### Phase 4: Superheroes & Multiverse
-- [ ] Power acquisition (magic/tech)
-- [ ] Hero/villain creation
-- [ ] Multi-world support
-- [ ] Cross-world travel
-
-### Phase 5: Decentralization
-- [ ] Blockchain integration
-- [ ] Smart contracts
-- [ ] NFT assets
-- [ ] DAO governance
-
-### Phase 6: Multiple Interfaces
-- [ ] Web application
+- [ ] Blockchain integration for immutable records
+- [ ] Web interface
 - [ ] Mobile app
-- [ ] 3D world
-- [ ] Custom interface API
+- [ ] 3D world interface
+- [ ] Enhanced battle system
+- [ ] Complete family/adoption system
+- [ ] Full judicial process
+- [ ] Economic market system
+- [ ] Multiverse connections via superheroes
 
-## 🏛️ System Classes
+## 📝 License
 
-### User
-Represents a player with health, wealth, family, country affiliation, and life status.
-
-### Country
-Nation-state with currency, treasury, government, citizens, and foreign relations.
-
-### InternationalOrganization
-Global organization with member countries, donation-based presidency, and agenda.
-
-### Family
-Family unit with parents, children, and shared wealth.
-
-### Hospital
-Medical facility (public or private) with patient management.
-
-### Court
-Judicial body handling criminal cases.
-
-### Prison
-Correctional facility with inmates and bail system.
-
-## 📝 Development Guidelines
-
-### Adding New Features
-
-1. Create class in appropriate module
-2. Add to gameState
-3. Implement bot commands
-4. Update documentation
-5. Test thoroughly
-
-### Code Style
-
-- Use ES6+ features
-- Follow async/await patterns
-- Add JSDoc comments
-- Handle errors gracefully
-- Keep functions small and focused
+MIT License
 
 ## 🤝 Contributing
 
-This is an open project. To contribute:
+Contributions welcome! Please read our contributing guidelines first.
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
+## 📞 Support
 
-## 📄 License
-
-ISC
-
-## 🌟 Vision
-
-Netrain Cybersphere aims to create a living, breathing digital universe where:
-- Every action is recorded on blockchain
-- Users shape politics, economy, and society
-- Stories emerge from player interactions
-- Multiple interfaces provide access to the same core world
-- The multiverse expands infinitely through community contributions
+For issues and questions, please open an issue on GitHub.
 
 ---
 
-**Built with ❤️ by the Netrain Community**
+**Netrain Cybersphere** - A living simulation of society, economy, and power across multiple worlds.

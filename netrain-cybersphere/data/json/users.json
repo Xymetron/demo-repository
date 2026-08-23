@@ -1,0 +1,50 @@
+[
+  {
+    "id": 6898334233,
+    "data": {
+      "id": "15b3d332-0c5a-4cfa-bee8-011f34fc1ee7",
+      "username": "you3efIR",
+      "health": 100,
+      "wealth": 100,
+      "age": 0,
+      "job": null,
+      "role": "president",
+      "status": "healthy",
+      "countryId": "ad0e8590-f4aa-4f64-8ad4-5d6790c22a9c",
+      "familyId": null,
+      "isAlive": true,
+      "power": 0,
+      "powerType": null,
+      "inventoryCount": 0,
+      "createdAt": 1787506599353,
+      "lastLogin": 1787506599353,
+      "playMode": "solo",
+      "groupId": null,
+      "history": []
+    }
+  },
+  {
+    "id": 5851033034,
+    "data": {
+      "id": "69ad8b41-fc3d-4cad-86d3-4ca338ea8c60",
+      "username": "ilyajalayi",
+      "health": 100,
+      "wealth": 100,
+      "age": 0,
+      "job": null,
+      "role": "citizen",
+      "status": "healthy",
+      "countryId": null,
+      "familyId": null,
+      "isAlive": true,
+      "power": 0,
+      "powerType": null,
+      "inventoryCount": 0,
+      "createdAt": 1787506825854,
+      "lastLogin": 1787506825854,
+      "playMode": "solo",
+      "groupId": null,
+      "history": []
+    }
+  }
+]

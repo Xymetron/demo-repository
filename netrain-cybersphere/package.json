@@ -1,40 +1,20 @@
 {
   "name": "netrain-cybersphere",
-  "version": "1.0.0",
-  "description": "Netrain Cybersphere - A multiverse simulation game with Telegram bot interface",
+  "version": "2.0.0",
+  "description": "Cybersphere Multiverse Simulation - Advanced Political & Social System",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js",
-    "test": "jest",
-    "save-state": "node scripts/save-state.js"
+    "dev": "nodemon index.js"
   },
-  "keywords": [
-    "telegram",
-    "bot",
-    "game",
-    "multiverse",
-    "simulation",
-    "blockchain",
-    "cybersphere"
-  ],
-  "author": "Netrain",
-  "license": "MIT",
   "dependencies": {
-    "dotenv": "^16.3.1",
+    "telegraf": "^4.16.3",
     "express": "^4.18.2",
-    "telegraf": "^4.15.0",
-    "uuid": "^9.0.1"
+    "body-parser": "^1.20.2",
+    "dotenv": "^16.3.1",
+    "uuid": "^9.0.0"
   },
   "devDependencies": {
-    "jest": "^29.7.0",
-    "nodemon": "^3.0.2"
-  },
-  "engines": {
-    "node": ">=16.0.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/netrain/cybersphere.git"
+    "nodemon": "^3.0.1"
   }
 }

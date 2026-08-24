@@ -10,19 +10,16 @@ node_modules/
 # Logs
 *.log
 
-# IDE files
-.vscode/
-.idea/
-*.swp
-*.swo
+# Temporary files
 *.tmp
+*.swp
 
 # Build artifacts
 dist/
 build/
 target/
 
-# Python cache (if any Python files exist in the project)
+# Python cache
 __pycache__/
 *.pyc
 *.pyo
@@ -33,7 +30,19 @@ coverage/
 htmlcov/
 .coverage
 
-# Compressed files
+# IDE files
+.vscode/
+.idea/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Package lock files (already in repo but good to have as backup)
+package-lock.json
+yarn.lock
+
+# Compression files
 *.zip
 *.gz
 *.tar

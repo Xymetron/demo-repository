@@ -1,140 +1,230 @@
 /**
- * User Model - Represents a player in the game
+ * User Model - نت‌رین سایبراسفیر
+ * Represents a citizen in the Cybersphere multiverse
  */
 
 const { v4: uuidv4 } = require('uuid');
 
 class User {
-  constructor(telegramId, username) {
+  constructor(telegramId, username = null, firstName = null) {
     this.id = uuidv4();
-    this.telegramId = telegramId;
+    this.telegramId = telegramId.toString();
     this.username = username;
-    this.countryId = null;
-    this.familyId = null;
-    this.isAlive = true;
+    this.firstName = firstName;
+    
+    // Life stats
+    this.age = 0; // Newborn
     this.health = 100;
-    this.age = 0; // 0 = newborn
-    this.wealth = 0;
+    this.isAlive = true;
+    this.gender = Math.random() > 0.5 ? 'male' : 'female';
+    
+    // Economic status
+    this.balance = 0;
     this.job = null;
-    this.role = 'citizen'; // citizen, official, criminal, president, king, etc.
-    this.status = 'healthy'; // healthy, injured, hospitalized, imprisoned
-    this.power = 0; // For heroes/villains
-    this.powerType = null; // magic, science, martial, etc.
-    this.inventory = [];
-    this.history = [];
+    this.company = null;
+    this.income = 0;
+    
+    // Political status
+    this.countryId = null;
+    this.citizenshipStatus = 'none'; // none, citizen, resident, refugee
+    this.politicalRole = 'citizen'; // citizen, president, minister, judge, etc.
+    this.votingPower = 1;
+    
+    // Family status
+    this.familyId = null;
+    this.parentIds = [];
+    this.childIds = [];
+    this.spouseId = null;
+    this.married = false;
+    
+    // Social status
+    this.reputation = 50; // 0-100
+    this.criminalRecord = [];
+    this.isInPrison = false;
+    this.prisonReleaseDate = null;
+    
+    // Hero/Villain path
+    this.powerPath = null; // magic, technology, martial, innate
+    this.powerLevel = 0;
+    this.faction = null; // hero, villain, neutral
+    this.abilities = [];
+    
+    // Game state
     this.createdAt = Date.now();
-    this.lastLogin = Date.now();
+    this.lastActiveAt = Date.now();
+    this.playMode = 'solo'; // solo, group
+    this.currentGroupId = null;
   }
 
-  // Add action to history
-  addAction(action) {
-    this.history.push({
-      action,
-      timestamp: Date.now()
-    });
-    // Keep only last 100 actions
-    if (this.history.length > 100) {
-      this.history.shift();
-    }
-  }
-
-  // Check if user can afford something
-  canAfford(amount) {
-    return this.wealth >= amount;
-  }
-
-  // Add wealth
-  addWealth(amount) {
-    this.wealth += amount;
-    this.addAction(`earned_${amount}`);
-  }
-
-  // Remove wealth
-  removeWealth(amount) {
-    if (this.canAfford(amount)) {
-      this.wealth -= amount;
-      this.addAction(`spent_${amount}`);
+  // Life methods
+  damage(amount) {
+    if (!this.isAlive) return false;
+    this.health = Math.max(0, this.health - amount);
+    if (this.health === 0) {
+      this.die();
       return true;
     }
     return false;
   }
 
-  // Take damage
-  takeDamage(amount) {
-    this.health -= amount;
-    if (this.health <= 0) {
-      this.health = 0;
-      this.die();
-      return 'dead';
-    }
-    if (this.health < 30) {
-      this.status = 'injured';
-      return 'injured';
-    }
-    return 'damaged';
-  }
-
-  // Heal
   heal(amount) {
+    if (!this.isAlive) return false;
     this.health = Math.min(100, this.health + amount);
-    if (this.health === 100) {
-      this.status = 'healthy';
-    }
+    return true;
   }
 
-  // Die
   die() {
     this.isAlive = false;
-    this.status = 'dead';
-    this.addAction('died');
+    this.health = 0;
+    // Release from job
+    if (this.job) {
+      this.job = null;
+      this.income = 0;
+    }
+    // Release spouse
+    if (this.spouseId) {
+      this.spouseId = null;
+      this.married = false;
+    }
   }
 
-  // Rebirth
-  rebirth() {
+  reborn(newGroupId = null) {
     this.isAlive = true;
     this.health = 100;
     this.age = 0;
-    this.status = 'healthy';
-    this.wealth = 0;
+    this.balance = 0;
     this.job = null;
-    this.power = 0;
-    this.addAction('reborn');
+    this.income = 0;
+    this.politicalRole = 'citizen';
+    this.criminalRecord = [];
+    this.isInPrison = false;
+    this.prisonReleaseDate = null;
+    this.powerLevel = 0;
+    this.abilities = [];
+    this.currentGroupId = newGroupId;
+    this.createdAt = Date.now();
   }
 
-  // Age up (called periodically)
   ageUp(years = 1) {
+    if (!this.isAlive) return;
     this.age += years;
-    this.addAction(`aged_${years}`);
+    if (this.age >= 80) {
+      // Higher chance of natural death after 80
+      if (Math.random() < 0.1 * years) {
+        this.die();
+      }
+    }
   }
 
-  // Get full status
+  // Economic methods
+  addBalance(amount) {
+    this.balance += amount;
+    return true;
+  }
+
+  removeBalance(amount) {
+    if (this.balance >= amount) {
+      this.balance -= amount;
+      return true;
+    }
+    return false;
+  }
+
+  setJob(jobTitle, income) {
+    this.job = jobTitle;
+    this.income = income;
+  }
+
+  // Political methods
+  joinCountry(countryId, status = 'citizen') {
+    this.countryId = countryId;
+    this.citizenshipStatus = status;
+  }
+
+  leaveCountry() {
+    this.countryId = null;
+    this.citizenshipStatus = 'none';
+    this.politicalRole = 'citizen';
+  }
+
+  setPoliticalRole(role) {
+    this.politicalRole = role;
+  }
+
+  // Family methods
+  marry(spouseId) {
+    if (this.married || this.age < 18) return false;
+    this.spouseId = spouseId;
+    this.married = true;
+    return true;
+  }
+
+  divorce() {
+    this.spouseId = null;
+    this.married = false;
+  }
+
+  addChild(childId) {
+    if (!this.childIds.includes(childId)) {
+      this.childIds.push(childId);
+    }
+  }
+
+  setParents(parentIds) {
+    this.parentIds = parentIds;
+  }
+
+  // Power methods
+  setPowerPath(path) {
+    if (!this.powerPath) {
+      this.powerPath = path;
+      return true;
+    }
+    return false;
+  }
+
+  addAbility(ability) {
+    if (!this.abilities.includes(ability)) {
+      this.abilities.push(ability);
+      this.powerLevel++;
+    }
+  }
+
+  setFaction(faction) {
+    this.faction = faction;
+  }
+
+  // Utility methods
   getStatus() {
     return {
       id: this.id,
-      username: this.username,
-      health: this.health,
-      wealth: this.wealth,
+      name: this.firstName || this.username || 'Unknown',
       age: this.age,
-      job: this.job,
-      role: this.role,
-      status: this.status,
-      countryId: this.countryId,
-      familyId: this.familyId,
+      health: this.health,
       isAlive: this.isAlive,
-      power: this.power,
-      powerType: this.powerType,
-      inventoryCount: this.inventory.length,
-      createdAt: this.createdAt,
-      lastLogin: this.lastLogin
+      balance: this.balance,
+      job: this.job,
+      country: this.countryId,
+      politicalRole: this.politicalRole,
+      family: this.familyId ? 'Has family' : 'Single',
+      married: this.married,
+      children: this.childIds.length,
+      powerPath: this.powerPath || 'None',
+      powerLevel: this.powerLevel,
+      reputation: this.reputation,
+      isInPrison: this.isInPrison,
+      playMode: this.playMode
     };
   }
 
-  // Serialize for storage
   toJSON() {
-    return {
-      ...this.getStatus(),
-      history: this.history
-    };
+    return { ...this };
+  }
+
+  static fromJSON(data) {
+    const user = new User(data.telegramId, data.username, data.firstName);
+    Object.assign(user, data);
+    return user;
   }
 }
 

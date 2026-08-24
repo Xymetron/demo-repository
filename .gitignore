@@ -14,6 +14,9 @@ node_modules/
 *.tmp
 *.swp
 
+# Logs
+*.log
+
 # Build artifacts
 dist/
 build/
@@ -24,11 +27,27 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
-
-# Coverage reports
-coverage/
-htmlcov/
+*.py.class
+.Python
+venv/
+.venv/
+.env/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
 .coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.git/
+!.git/
+.hg/
+!.hg/
+.svn/
+!.svn/
 
 # IDE files
 .vscode/

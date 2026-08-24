@@ -1,291 +1,205 @@
-# 🌐 Netrain Cybersphere | نت‌رین سایبراسفیر
+# 🌍 Xymetron - Virtual World Simulation Engine
 
 <div dir="rtl">
 
-## 📖 درباره پروژه | About the Project
+## معرفی
 
-**Netrain Cybersphere** یک ربات تلگرام پیشرفته برای شبیه‌سازی چندجهانی (Multiverse) با سیستم‌های سیاسی و اجتماعی پیچیده است. این پروژه به کاربران اجازه می‌دهد تا در یک دنیای مجازی تعامل کنند، کشورها را مدیریت کنند، خانواده‌ها بسازند و سازمان‌های مختلف ایجاد نمایند.
+**زایمترون (Xymetron)** یک موتور شبیه‌سازی دنیای مجازی توزیع‌شده، ماژولار و قابل گسترش است که به عنوان هسته مرکزی یک یا چند دنیای مجازی عمل می‌کند.
 
-**Netrain Cybersphere** is an advanced Telegram bot for multiverse simulation with complex political and social systems. This project allows users to interact in a virtual world, manage countries, build families, and create various organizations.
+### 👁️ چشم‌انداز
 
----
-
-## ✨ ویژگی‌های کلیدی | Key Features
-
-- 🤖 **ربات تلگرام هوشمند** - Smart Telegram Bot
-- 🌍 **سیستم مدیریت کشورها** - Country Management System
-- 👨‍👩‍👧‍👦 **سیستم خانواده و سلسله مراتب** - Family & Hierarchy System
-- 🏛️ **سازمان‌های متنوع** - Diverse Organizations
-- 💾 **ذخیره‌سازی خودکار وضعیت** - Auto-save State Management
-- 🎮 **شبیه‌سازی زنده جهان‌های موازی** - Live Parallel Worlds Simulation
-- ⚔️ **سیستم نبرد و رقابت** - Battle & Competition System
-- 🏥 **بیمارستان‌ها، زندان‌ها، پرورشگاه‌ها** - Hospitals, Prisons, Orphanages
+یک شبیه‌سازی چندجهانی (Multiverse) که دنیای واقعی را در ساختار سیاسی، اقتصادی و اجتماعی بازتولید می‌کند.
 
 ---
 
-## 🚀 شروع سریع | Quick Start
+## 🏗️ معماری سیستم
 
-### پیش‌نیازها | Prerequisites
-
-- Node.js >= 16.x
-- npm یا yarn
-- توکن تلگرام (Telegram Bot Token)
-
-```bash
-# بررسی نسخه Node.js
-node --version
-
-# بررسی نسخه npm
-npm --version
+```
+┌─────────────────────────────────────────┐
+│         Client Interfaces               │
+│  ┌──────┐ ┌─────┐ ┌──────┐ ┌────────┐ │
+│  │Telegram│ │ Web │ │Mobile│ │ 3D Game│ │
+│  └──────┘ └─────┘ └──────┘ └────────┘ │
+└─────────────────┬───────────────────────┘
+                  │ API Calls
+                  ▼
+┌─────────────────────────────────────────┐
+│       XYMETRON CORE API                 │
+│                                         │
+│  🔐 Authentication  │ 👤 Identity       │
+│  🌍 World Engine    │ 💰 Economy        │
+│  ⚖️ Justice         │ 🏥 Health         │
+│  👨‍👩‍👧‍👦 Family        │ 🎭 Lifecycle      │
+│  🛡️ Anti-Cheat      │ 📜 Events         │
+│  🔒 Permissions     │ 🔗 Node Network   │
+└─────────────────────────────────────────┘
+                  │
+        ┌─────────┴─────────┐
+        ▼                   ▼
+   ┌─────────┐         ┌─────────┐
+   │ Oracle  │◄───────►│  Nodes  │
+   │ Master  │         │ System  │
+   └─────────┘         └─────────┘
 ```
 
-### نصب | Installation
+---
+
+## 🚀 ویژگی‌های کلیدی
+
+### ✅ لایه سیاسی و اجتماعی
+- 🏛️ ساختار کشورها مشابه دنیای واقعی
+- 🤝 روابط بین‌المللی و پیمان‌ها
+- 🏢 سازمان‌های بین‌المللی (سازمان ملل، آژانس انرژی اتمی و...)
+
+### 💰 لایه اقتصادی
+- 💼 اشتغال و تأسیس شرکت
+- 📊 سیستم مالیاتی و درآمد دولت
+- 🏦 بانکداری و تراکنش‌های مالی
+
+### ❤️ لایه حیات و سلامت
+- 🏥 بیمارستان‌های دولتی و خصوصی
+- 💊 سیستم درمان و بهبودی
+- 🔄 چرخه تولد و مرگ
+
+### 👨‍👩‍👧‍👦 لایه خانواده
+- 💍 ازدواج و تشکیل خانواده
+- 👶 فرزندآوری و پرورش کودک
+- 🏠 پرورشگاه و سرپرستی
+
+### ⚖️ لایه قضایی
+- ⚖️ دادگاه و قاضی
+- 🔒 زندان و جریمه
+- 📋 پرونده‌های قضایی
+
+### 🦸 لایه قهرمانان
+- ✨ مسیر جادویی (مدارس جادوگری)
+- 🔬 مسیر تکنولوژیک (دانشگاه‌ها)
+- ⚔️ درگیری‌های مقیاس‌پذیر
+
+---
+
+## 📦 نصب و راه‌اندازی
+
+### پیش‌نیازها
+- Node.js >= 18.x
+- npm >= 9.x
+
+### مراحل نصب
 
 ```bash
 # کلون کردن ریپوزیتوری
-git clone https://github.com/your-username/netrain-cybersphere.git
-cd netrain-cybersphere
+git clone https://github.com/Xymetron/demo-repository.git
+cd demo-repository
 
 # نصب وابستگی‌ها
 npm install
-```
 
-### تنظیمات محیطی | Environment Setup
+# کپی فایل محیطی
+cp .env.example .env
 
-یک فایل `.env` در ریشه پروژه ایجاد کنید:
+# ویرایش فایل .env و وارد کردن توکن تلگرام
+# BOT_TOKEN=your_bot_token_here
 
-Create a `.env` file in the project root:
+# اجرای API
+npm run start:api
 
-```env
-BOT_TOKEN=your_telegram_bot_token_here
-```
-
-> ⚠️ **توجه:** هرگز فایل `.env` را در گیت کامیت نکنید. این فایل در `.gitignore` قرار دارد.
-> 
-> **Warning:** Never commit the `.env` file to git. It's already included in `.gitignore`.
-
-### اجرای پروژه | Running the Project
-
-```bash
-# حالت توسعه (با auto-reload)
-npm run dev
-
-# حالت تولید
-npm start
+# اجرای ربات تلگرام (در ترمینال دیگر)
+npm run start:bot
 ```
 
 ---
 
-## 📁 ساختار پروژه | Project Structure
+## 🎮 دستورات ربات تلگرام
 
-```
-netrain-cybersphere/
-├── bot/                      # ماژول‌های ربات تلگرام
-│   ├── handlers/             # هندلرهای پیام و دستورات
-│   │   └── BotHandler.js     # مدیریت اصلی رویدادهای ربات
-│   └── keyboards/            # کیبوردهای شیشه‌ای و منوها
-│       └── index.js          # تعریف دکمه‌ها و منوها
-│
-├── core/                     # هسته اصلی سیستم
-│   ├── models/               # مدل‌های داده
-│   │   ├── User.js           # مدل کاربر
-│   │   ├── Family.js         # مدل خانواده
-│   │   ├── Country.js        # مدل کشور
-│   │   └── Organization.js   # مدل سازمان
-│   └── services/             # سرویس‌های اصلی
-│       └── GameStateManager.js  # مدیریت وضعیت بازی
-│
-├── data/                     # داده‌های ذخیره شده
-│   └── json/                 # فایل‌های JSON
-│       ├── users.json        # اطلاعات کاربران
-│       ├── families.json     # اطلاعات خانواده‌ها
-│       ├── countries.json    # اطلاعات کشورها
-│       ├── organizations.json# اطلاعات سازمان‌ها
-│       └── ...               # سایر داده‌ها
-│
-├── .env                      # متغیرهای محیطی (ایجاد توسط شما)
-├── .gitignore                # فایل‌های نادیده گرفته شده توسط گیت
-├── index.js                  # نقطه ورود اصلی برنامه
-├── package.json              # وابستگی‌ها و اسکریپت‌ها
-└── README.md                 # همین فایل
-```
+| دستور | توضیح |
+|-------|-------|
+| `/start` | شروع ربات و نمایش منوی اصلی |
+| `/help` | نمایش راهنمای کامل |
+| `/profile` | مشاهده پروفایل کاربری |
+| `/country` | مدیریت کشور |
+| `/family` | مدیریت خانواده |
+| `/economy` | وضعیت اقتصادی |
+| `/health` | وضعیت سلامت |
+| `/justice` | سیستم قضایی |
 
 ---
 
-## 🔧 معماری سیستم | System Architecture
+## 🏗️ ساختار پروژه
 
-### ۱. مدیریت وضعیت بازی | Game State Management
-
-کلاس `GameStateManager` مسئولیت مدیریت کامل وضعیت بازی را بر عهده دارد:
-
-- بارگذاری داده‌ها از فایل‌های JSON
-- ذخیره‌سازی خودکار هر ۵ دقیقه
-- مدیریت چرخه حیات موجودیت‌ها
-- هماهنگی بین ماژول‌های مختلف
-
-### ۲. مدل‌های داده | Data Models
-
-#### User (کاربر)
-- اطلاعات پایه کاربر تلگرام
-- موقعیت در سلسله مراتب
-- دارایی‌ها و امتیازات
-
-#### Family (خانواده)
-- ساختار سلسله مراتبی
-- اعضای خانواده
-- روابط خانوادگی
-
-#### Country (کشور)
-- نام و مشخصات کشور
-- جمعیت و قلمرو
-- سیاست‌ها و قوانین
-
-#### Organization (سازمان)
-- انواع سازمان‌ها (بیمارستان، زندان، پرورشگاه، etc.)
-- کارمندان و مدیران
-- خدمات و فعالیت‌ها
-
-### ۳. هندلرهای ربات | Bot Handlers
-
-ماژول `BotHandler` تمام تعاملات کاربر با ربات را مدیریت می‌کند:
-
-- دستورات متنی (/start, /help, /profile, etc.)
-- پاسخ به دکمه‌های کیبورد
-- مدیریت خطاها و استثناها
-
----
-
-## 📊 پایگاه داده | Database
-
-در حال حاضر از فایل‌های JSON برای ذخیره‌سازی استفاده می‌شود:
-
-| فایل | توضیحات |
-|------|---------|
-| `users.json` | اطلاعات کاربران |
-| `families.json` | ساختار خانواده‌ها |
-| `countries.json` | داده‌های کشورها |
-| `organizations.json` | لیست سازمان‌ها |
-| `battles.json` | تاریخچه نبردها |
-| `courts.json` | سیستم قضایی |
-| `heroes.json` | قهرمانان |
-| `hospitals.json` | بیمارستان‌ها |
-| `prisons.json` | زندان‌ها |
-| `orphanages.json` | پرورشگاه‌ها |
-| `worlds.json` | جهان‌های موازی |
-| `groupCountries.json` | کشورهای گروهی |
-| `groupMap.json` | نقشه گروهی |
-
-> 💡 **پیشنهاد:** برای پروژه‌های بزرگ‌تر، مهاجرت به پایگاه داده‌هایی مانند MongoDB یا PostgreSQL توصیه می‌شود.
-
----
-
-## 🛠️ توسعه | Development
-
-### افزودن قابلیت جدید | Adding New Features
-
-1. **مدل جدید:** در پوشه `core/models/` ایجاد کنید
-2. **سرویس جدید:** در پوشه `core/services/` اضافه کنید
-3. **هندلر جدید:** در `bot/handlers/BotHandler.js` ثبت کنید
-4. **کیبورد جدید:** در `bot/keyboards/index.js` تعریف کنید
-
-### دیباگ کردن | Debugging
-
-```bash
-# اجرای با لاگ‌های مفصل
-DEBUG=* npm run dev
-
-# مشاهده لاگ‌های ربات
-tail -f *.log
 ```
-
-### تست کردن | Testing
-
-```bash
-# اجرای تست‌ها (در صورت وجود)
-npm test
+xymetron/
+├── apps/
+│   ├── api/              # هسته مرکزی API
+│   │   ├── index.js      # نقطه ورود API
+│   │   └── routes/       # مسیرهای API
+│   └── bot/              # ربات تلگرام
+│       └── index.js      # نقطه ورود ربات
+├── packages/
+│   ├── core/             # کتابخانه‌های اصلی
+│   ├── crypto/           # توابع رمزنگاری
+│   └── events/           # سیستم رویدادها
+├── modules/
+│   ├── identity/         # ماژول هویت
+│   ├── lifecycle/        # چرخه زندگی
+│   ├── family/           # ماژول خانواده
+│   └── economy/          # ماژول اقتصاد
+├── data/json/            # ذخیره‌سازی JSON (توسعه)
+├── docs/                 # مستندات
+├── tests/                # تست‌ها
+├── .env                  # متغیرهای محیطی
+├── package.json          # وابستگی‌ها
+└── README.md             # این فایل
 ```
 
 ---
 
-## 🔐 امنیت | Security
+## 🔌 API Endpoints
 
-### بهترین روش‌ها | Best Practices
+### عمومی
+- `GET /health` - بررسی سلامت سرویس
+- `GET /ready` - بررسی آمادگی سرویس
 
-- ✅ هرگز توکن ربات را در کد سخت‌کد نکنید
-- ✅ از `.env` برای متغیرهای حساس استفاده کنید
-- ✅ فایل `.env` را در گیت آپلود نکنید
-- ✅ دسترسی‌های ربات را محدود کنید
-- ✅ ورودی‌های کاربر را اعتبارسنجی کنید
-
----
-
-## 🤝 مشارکت | Contributing
-
-ما از مشارکت شما استقبال می‌کنیم! برای مشارکت:
-
-1. Fork پروژه
-2. Branch جدید بسازید (`git checkout -b feature/AmazingFeature`)
-3. تغییرات خود را کامیت کنید (`git commit -m 'Add some AmazingFeature'`)
-4. Push به branch (`git push origin feature/AmazingFeature`)
-5. Pull Request باز کنید
-
-### راهنمای مشارکت | Contribution Guidelines
-
-- کد تمیز و خوانا بنویسید
-- از کامنت‌های مناسب استفاده کنید
-- تست‌های لازم را اضافه کنید
-- مستندات را به‌روز نگه دارید
+### نسخه 1 API
+- `GET /api/v1/` - اطلاعات API
+- `POST /api/v1/auth/register` - ثبت‌نام کاربر جدید
+- `POST /api/v1/auth/login` - ورود کاربر
+- `GET /api/v1/users` - دریافت لیست کاربران
+- `POST /api/v1/worlds` - ساخت دنیا جدید
+- `GET /api/v1/nodes` - دریافت لیست نودها
 
 ---
 
-## 📝 لایسنس | License
+## 🔐 امنیت
 
-این پروژه تحت لایسنس MIT توزیع می‌شود. جزئیات بیشتر را در فایل [LICENSE](LICENSE) ببینید.
+### احراز هویت
+- استفاده از کلیدهای عمومی/خصوصی
+- امضای دیجیتال برای عملیات حساس
+- جلوگیری از حملات Replay
 
-This project is distributed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
----
-
-## 📞 تماس | Contact
-
-- **Email:** your-email@example.com
-- **Telegram:** @your_telegram_handle
-- **Website:** your-website.com
+### دسترسی‌ها
+- سیستم Role-Based Access Control (RBAC)
+- Permissionهای سطح‌بندی شده
+- Audit Log کامل
 
 ---
 
-## 🙏 قدردانی | Acknowledgments
+## 📝 مجوز
 
-- از کتابخانه [Telegraf](https://telegraf.js.org/) برای ساخت ربات تلگرام استفاده شده است
-- الهام‌گرفته از سیستم‌های شبیه‌سازی چندجهانی
-- با تشکر از تمام contributors
+این پروژه تحت مجوز MIT منتشر شده است.
 
 ---
 
-## 📈 وضعیت پروژه | Project Status
+## 🔗 لینک‌ها
 
-- ✅ **نسخه فعلی:** 2.0.0
-- 🟢 **وضعیت:** فعال - Active Development
-- 🔄 **آخرین به‌روزرسانی:** 2024
-
-### نقشه راه | Roadmap
-
-- [ ] مهاجرت به پایگاه داده MongoDB
-- [ ] افزودن رابط وب (Web Dashboard)
-- [ ] سیستم اقتصاد پیشرفته
-- [ ] رویدادهای فصلی و مسابقات
-- [ ] پشتیبانی از چند زبان
-- [ ] API عمومی برای توسعه‌دهندگان
+- 🌐 وب‌سایت: [Xymetron](https://github.com/Xymetron)
+- 📚 مستندات: [Docs](./docs/)
+- 💬 پشتیبانی: [Issues](https://github.com/Xymetron/demo-repository/issues)
 
 ---
 
 <div align="center">
 
-**ساخته شده با ❤️ توسط تیم Netrain**
-
-Made with ❤️ by the Netrain Team
-
-⭐ اگر این پروژه برایتان مفید بود، ستاره دهید!
+**ساخته شده با ❤️ توسط تیم Xymetron**
 
 </div>
 

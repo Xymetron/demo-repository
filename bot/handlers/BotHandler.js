@@ -1,497 +1,354 @@
 /**
- * Bot Handler - نت‌رین سایبراسفیر
- * Main bot command and callback handlers
+ * Xymetron Bot - Main Handler
  */
 
-const { Markup } = require('telegraf');
-const {
-  mainMenuKeyboard,
-  profileKeyboard,
-  hospitalKeyboard,
-  jobKeyboard,
-  countryLeaderKeyboard,
-  countryCitizenKeyboard,
-  ideologyKeyboard,
-  organizationKeyboard,
-  organizationsListKeyboard,
-  familyKeyboard,
-  courtKeyboard,
-  battleKeyboard,
-  powerPathKeyboard,
-  factionKeyboard,
-  playModeKeyboard,
-  rebirthKeyboard,
-  adminKeyboard
-} = require('../keyboards');
+const { Telegraf, Markup } = require('telegraf');
+const gameState = require('../../core/services/GameStateManager');
+const User = require('../../core/models/User');
+const Country = require('../../core/models/Country');
+const keyboards = require('../keyboards');
 
 class BotHandler {
-  constructor(bot, gameState) {
-    this.bot = bot;
-    this.gameState = gameState;
-    this.setupHandlers();
+  constructor(token) {
+    this.bot = new Telegraf(token);
+    this.setupBot();
   }
 
-  setupHandlers() {
-    // Start command
-    this.bot.command('start', async (ctx) => {
-      const telegramId = ctx.from.id;
-      const username = ctx.from.username;
-      const firstName = ctx.from.first_name;
+  setupBot() {
+    this.bot.start(async (ctx) => {
+      const telegramId = ctx.from.id.toString();
+      let user = gameState.getUserByTelegramId(telegramId);
 
-      let user = this.gameState.getUserByTelegramId(telegramId);
-      
       if (!user) {
-        user = this.gameState.createUser(telegramId, username, firstName);
+        user = new User({
+          telegramId,
+          username: ctx.from.username,
+          firstName: ctx.from.first_name,
+          lastName: ctx.from.last_name
+        });
         
+        gameState.addUser(user);
+        await gameState.save();
+
         await ctx.reply(
-          `🎉 به نت‌رین سایبراسفیر خوش آمدید! ${firstName}\n\n` +
-          `شما متولد شدید و آماده شروع زندگی هستید.\n\n` +
-          `لطفاً حالت بازی خود را انتخاب کنید:`,
-          { reply_markup: playModeKeyboard.reply_markup }
+          `🎮 به نت‌رین سایبراسفیر خوش آمدید!\n\n` +
+          `سلام ${user.firstName}! شما وارد دنیای شبیه‌سازی شدید.\n` +
+          `شناسه شما: \`${user.id}\`\n\n` +
+          `برای شروع بازی باید کشور خود را انتخاب کنید.`,
+          { parse_mode: 'Markdown', ...keyboards.createCountry() }
         );
       } else {
-        if (!user.isAlive) {
-          await ctx.reply(
-            `☠️ شما فوت شده‌اید!\n\n` +
-            `برای تولد مجدد یکی از گزینه‌ها را انتخاب کنید:`,
-            { reply_markup: rebirthKeyboard.reply_markup }
-          );
-        } else {
-          await ctx.reply(
-            `👋 خوش برگشتی ${user.firstName || user.username}!\n\n` +
-            `وضعیت فعلی:\n` +
-            `❤️ سلامت: ${user.health}%\n` +
-            `💰 موجودی: ${user.balance}\n` +
-            `🏛️ کشور: ${user.countryId ? 'دارد' : 'ندارد'}\n` +
-            `💼 شغل: ${user.job || 'بیکار'}\n\n` +
-            `از منوی زیر انتخاب کنید:`,
-            { reply_markup: mainMenuKeyboard.reply_markup }
-          );
-        }
+        await ctx.reply(
+          `👋 خوش آمدی دوباره، ${user.firstName}!\n\n` +
+          `وضعیت شما:\n` +
+          `❤️ سلامت: ${user.health.hp}/${user.health.maxHp}\n` +
+          `💰 پول: $${user.wallet.balance}\n` +
+          `📍 کشور: ${user.countryId || 'بدون کشور'}\n\n` +
+          `چه کاری می‌خواهید انجام دهید؟`,
+          { ...keyboards.mainMenu() }
+        );
       }
     });
 
-    // Profile command
-    this.bot.command('profile', async (ctx) => {
-      const user = this.gameState.getUserByTelegramId(ctx.from.id);
-      if (!user) {
-        return ctx.reply('❌ ابتدا /start را بزنید');
-      }
+    this.bot.action(/.+/g, async (ctx) => {
+      const data = ctx.match[0];
+      const userId = ctx.from.id.toString();
+      const user = gameState.getUserByTelegramId(userId);
 
-      const status = user.getStatus();
-      const country = user.countryId ? this.gameState.getCountryById(user.countryId) : null;
-
-      let text = `👤 پروفایل ${status.name}\n\n`;
-      text += `🎂 سن: ${status.age} سال\n`;
-      text += `❤️ سلامت: ${status.health}%\n`;
-      text += `💰 موجودی: ${status.balance}\n`;
-      text += `💼 شغل: ${status.job || 'بیکار'}\n`;
-      text += `📊 درآمد: ${status.income}/ماه\n`;
-      text += `🏛️ کشور: ${country ? country.name : 'بدون کشور'}\n`;
-      text += `🎭 نقش سیاسی: ${status.politicalRole}\n`;
-      text += `💕 وضعیت تاهل: ${status.married ? 'متاهل' : 'مجرد'}\n`;
-      text += `👶 فرزندان: ${status.children}\n`;
-      text += `⚡ مسیر قدرت: ${status.powerPath || 'ندارد'}\n`;
-      text += `🎯 سطح قدرت: ${status.powerLevel}\n`;
-      text += `📈 اعتبار: ${status.reputation}/100\n`;
-      text += `🔒 زندان: ${status.isInPrison ? 'بله' : 'خیر'}\n`;
-      text += `🎮 حالت بازی: ${status.playMode === 'solo' ? 'تک‌نفره' : 'گروهی'}\n`;
-
-      await ctx.reply(text, { reply_markup: profileKeyboard.reply_markup });
-    });
-
-    // Status command
-    this.bot.command('status', async (ctx) => {
-      const stats = this.gameState.getStatistics();
-      let text = `📊 آمار کلی بازی:\n\n`;
-      text += `👥 کل کاربران: ${stats.totalUsers}\n`;
-      text += `✅ زنده: ${stats.aliveUsers}\n`;
-      text += `🏛️ کشورها: ${stats.totalCountries}\n`;
-      text += `👨‍👩‍👧‍👦 خانواده‌ها: ${stats.totalFamilies}\n`;
-      text += `🏢 پرورشگاه‌ها: ${stats.totalOrphanages}\n`;
-      text += `🌍 سازمان‌ها: ${stats.totalOrganizations}\n`;
-      text += `👥 بازیکنان گروهی: ${stats.usersInGroups}\n`;
-      text += `👤 بازیکنان تک‌نفره: ${stats.soloPlayers}`;
-
-      await ctx.reply(text);
-    });
-
-    // Help command
-    this.bot.command('help', async (ctx) => {
-      const helpText = `❓ راهنمای نت‌رین سایبراسفیر:\n\n` +
-        `/start - شروع بازی\n` +
-        `/profile - مشاهده پروفایل\n` +
-        `/status - آمار کلی بازی\n` +
-        `/create_country [نام] - ایجاد کشور\n` +
-        `/join_country [نام] - پیوستن به کشور\n` +
-        `/hospital - خدمات بیمارستانی\n` +
-        `/organizations - سازمان‌های بین‌المللی\n\n` +
-        `📝 توضیحات کامل در کانال پروژه`;
-
-      await ctx.reply(helpText);
-    });
-
-    // Create country command
-    this.bot.command('create_country', async (ctx) => {
-      const user = this.gameState.getUserByTelegramId(ctx.from.id);
-      if (!user) {
-        return ctx.reply('❌ ابتدا /start را بزنید');
-      }
-
-      if (!user.isAlive) {
-        return ctx.reply('❌ شما فوت شده‌اید. ابتدا تولد مجدد کنید.');
-      }
-
-      const args = ctx.message.text.split(' ').slice(1).join(' ');
-      if (!args) {
-        return ctx.reply('❌ لطفاً نام کشور را وارد کنید:\n/create_country نام_کشور');
-      }
-
-      if (user.countryId) {
-        return ctx.reply('❌ شما هم‌اکنون شهروند یک کشور هستید.');
-      }
-
-      const groupId = ctx.chat?.id?.toString();
-      const country = this.gameState.createCountry(args, user.id, groupId);
-
-      let response = `🏛️ کشور ${country.name} تأسیس شد!\n\n`;
-      response += `👑 بنیان‌گذار: ${user.firstName || user.username}\n`;
-      response += `💰 خزانه اولیه: ${country.treasury}\n`;
-      response += `👥 شهروندان اولیه: ${country.citizens.length}\n`;
-      response += `💱 واحد پول: ${country.currency}\n\n`;
-      
-      if (groupId) {
-        response += `📌 این کشور با این گروه تلگرام مرتبط شد.\n`;
-        response += `اعضای گروه می‌توانند به کشور بپیوندند.\n`;
-      } else {
-        response += `📝 برای مدیریت کشور از منوی کشور استفاده کنید.\n`;
-      }
-
-      await ctx.reply(response, { 
-        reply_markup: countryLeaderKeyboard.reply_markup 
-      });
-    });
-
-    // Join country command
-    this.bot.command('join_country', async (ctx) => {
-      const user = this.gameState.getUserByTelegramId(ctx.from.id);
-      if (!user) {
-        return ctx.reply('❌ ابتدا /start را بزنید');
-      }
-
-      if (!user.isAlive) {
-        return ctx.reply('❌ شما فوت شده‌اید.');
-      }
-
-      if (user.countryId) {
-        return ctx.reply('❌ شما هم‌اکنون شهروند یک کشور هستید.');
-      }
-
-      const args = ctx.message.text.split(' ').slice(1).join(' ');
-      if (!args) {
-        return ctx.reply('❌ لطفاً نام کشور را وارد کنید:\n/join_country نام_کشور');
-      }
-
-      const country = this.gameState.getAllCountries().find(c => c.name === args);
-      if (!country) {
-        return ctx.reply('❌ کشوری با این نام یافت نشد.');
-      }
-
-      user.joinCountry(country.id);
-      country.addCitizen(user.id);
-
-      await ctx.reply(`✅ شما به کشور ${country.name} پیوستید!\n\n` +
-        `🎭 نقش شما: شهروند\n` +
-        `👑 رهبر: ${country.leaderRole}`);
-    });
-
-    // Hospital command
-    this.bot.command('hospital', async (ctx) => {
-      const user = this.gameState.getUserByTelegramId(ctx.from.id);
-      if (!user) {
-        return ctx.reply('❌ ابتدا /start را بزنید');
-      }
-
-      if (!user.isAlive) {
-        return ctx.reply('❌ شما فوت شده‌اید.');
-      }
-
-      await ctx.reply(
-        `🏥 خدمات بیمارستانی\n\n` +
-        `سلامت فعلی: ${user.health}%\n\n` +
-        `انتخاب کنید:`,
-        { reply_markup: hospitalKeyboard.reply_markup }
-      );
-    });
-
-    // Organizations command
-    this.bot.command('organizations', async (ctx) => {
-      const user = this.gameState.getUserByTelegramId(ctx.from.id);
-      if (!user) {
-        return ctx.reply('❌ ابتدا /start را بزنید');
-      }
-
-      const orgs = this.gameState.getAllOrganizations();
-      let text = `🌍 سازمان‌های بین‌المللی:\n\n`;
-
-      orgs.forEach((org, index) => {
-        const status = org.getStatus();
-        text += `${index + 1}. ${status.name}\n`;
-        text += `   👥 اعضا: ${status.members}\n`;
-        text += `   💰 بودجه: ${status.budget}\n`;
-        text += `   🏆 رئیس: ${status.president ? 'دارد' : 'ندارد'}\n\n`;
-      });
-
-      await ctx.reply(text, {
-        reply_markup: organizationsListKeyboard(orgs).reply_markup
-      });
-    });
-
-    // Callback query handler
-    this.bot.on('callback_query', async (ctx) => {
-      const data = ctx.callbackQuery.data;
-      const user = this.gameState.getUserByTelegramId(ctx.from.id);
-
-      if (!user) {
-        return ctx.answerCbQuery('❌ ابتدا /start را بزنید');
-      }
-
-      if (data === 'mode_solo') {
-        user.playMode = 'solo';
-        user.currentGroupId = null;
-        await ctx.editMessageText('✅ حالت تک‌نفره انتخاب شد.\n\nحالا می‌توانید کشور خود را ایجاد کنید یا به یک کشور بپیوندید.');
+      if (!user && !data.startsWith('country_')) {
+        await ctx.answerCbQuery('❌ ابتدا باید ثبت‌نام کنید!', { show_alert: true });
         return;
       }
 
-      if (data === 'mode_group') {
-        user.playMode = 'group';
-        if (ctx.callbackQuery.message.chat.type !== 'private') {
-          user.currentGroupId = ctx.callbackQuery.message.chat.id;
-          
-          const groupCountry = this.gameState.getCountryByGroupId(user.currentGroupId);
-          if (!groupCountry) {
-            await ctx.editMessageText(
-              '✅ حالت گروهی انتخاب شد.\n\n' +
-              'این گروه هنوز کشور ندارد.\n' +
-              'یکی از اعضا می‌تواند با دستور /create_country نام_کشور\n' +
-              'کشور گروه را ایجاد کند.'
-            );
+      if (data.startsWith('country_')) {
+        await this.handleCountrySelection(ctx, data, user);
+        return;
+      }
+
+      switch (data) {
+        case 'back_main':
+          await ctx.editMessageText('منوی اصلی:', { ...keyboards.mainMenu() });
+          break;
+        case 'profile_stats':
+          await this.showProfileStats(ctx, user);
+          break;
+        case 'profile_wallet':
+          await ctx.answerCbQuery(`💰 موجودی: $${user.wallet.balance}`, { show_alert: true });
+          break;
+        case 'profile_health':
+          await ctx.answerCbQuery(`❤️ سلامت: ${user.health.hp}/${user.health.maxHp}`, { show_alert: true });
+          break;
+        case 'military_declare_war':
+          await this.handleDeclareWar(ctx, user);
+          break;
+        case 'diplo_treaties':
+          await this.showTreaties(ctx, user);
+          break;
+        case 'hero_magic':
+        case 'hero_tech':
+        case 'hero_martial':
+        case 'hero_innate':
+          await this.handleHeroPath(ctx, user, data.split('_')[1]);
+          break;
+        default:
+          if (data.startsWith('war_confirm_')) {
+            await this.handleWarConfirmation(ctx, user, data);
           } else {
-            await ctx.editMessageText(
-              `✅ حالت گروهی انتخاب شد.\n\n` +
-              `کشور این گروه: ${groupCountry.name}\n` +
-              `برای پیوستن از /join_country ${groupCountry.name} استفاده کنید.`
-            );
+            await ctx.answerCbQuery('⚠️ این قابلیت در حال توسعه است', { show_alert: true });
           }
-        } else {
-          await ctx.editMessageText(
-            '✅ حالت گروهی انتخاب شد.\n\n' +
-            'لطفاً ربات را به یک گروه اضافه کنید و در آنجا این گزینه را انتخاب کنید.'
-          );
-        }
-        return;
       }
-
-      if (data === 'rebirth_same') {
-        const countryId = user.countryId;
-        user.reborn(user.currentGroupId);
-        if (countryId) {
-          user.joinCountry(countryId);
-        }
-        await ctx.editMessageText('🔄 شما در همان کشور قبلی متولد شدید!\n\nزندگی جدیدی آغاز کنید.');
-        return;
-      }
-
-      if (data === 'rebirth_new') {
-        user.reborn(user.currentGroupId);
-        user.leaveCountry();
-        await ctx.editMessageText('🌍 شما در یک کشور جدید متولد شدید!\n\nمی‌توانید کشور جدیدی ایجاد کنید یا به کشوری بپیوندید.');
-        return;
-      }
-
-      if (data === 'hospital_public') {
-        if (user.health >= 100) {
-          return ctx.answerCbQuery('✅ سلامت شما کامل است');
-        }
-        const healAmount = 30;
-        user.heal(healAmount);
-        await ctx.editMessageText(`🏥 بیمارستان دولتی\n\nدرمان رایگان انجام شد.\n+${healAmount}% سلامت\n\nسلامت فعلی: ${user.health}%`);
-        return;
-      }
-
-      if (data === 'hospital_private') {
-        if (user.health >= 100) {
-          return ctx.answerCbQuery('✅ سلامت شما کامل است');
-        }
-        const cost = 50;
-        if (user.balance < cost) {
-          return ctx.answerCbQuery('❌ موجودی کافی نیست');
-        }
-        user.removeBalance(cost);
-        user.heal(80);
-        await ctx.editMessageText(`💎 بیمارستان خصوصی\n\nهزینه: ${cost}\nدرمان فوری انجام شد.\n+80% سلامت\n\nسلامت فعلی: ${user.health}%`);
-        return;
-      }
-
-      if (data.startsWith('path_')) {
-        const path = data.replace('path_', '');
-        if (path === 'none') {
-          await ctx.editMessageText('❌ انتخاب مسیر قدرت لغو شد.');
-          return;
-        }
-        if (user.setPowerPath(path)) {
-          await ctx.editMessageText(`✅ مسیر قدرت ${path} انتخاب شد!\n\nحالا باید Faction خود را انتخاب کنید.`);
-          return;
-        }
-        return;
-      }
-
-      if (data.startsWith('faction_')) {
-        const faction = data.replace('faction_', '');
-        user.setFaction(faction);
-        const factionNames = { hero: '🦸 قهرمان', villain: '🦹 شرور', neutral: '😐 خنثی' };
-        await ctx.editMessageText(`✅ شما به ${factionNames[faction]} پیوستید!\n\nمسیر قدرت شما آغاز شد.`);
-        return;
-      }
-
-      if (data.startsWith('ideology_')) {
-        if (!user.countryId) {
-          return ctx.answerCbQuery('❌ شما عضو کشوری نیستید');
-        }
-        const country = this.gameState.getCountryById(user.countryId);
-        if (!country || country.leaderId !== user.id) {
-          return ctx.answerCbQuery('❌ فقط رهبر کشور می‌تواند ایدئولوژی انتخاب کند');
-        }
-
-        const ideologyKey = data.replace('ideology_', '');
-        if (country.adoptIdeology(ideologyKey)) {
-          await ctx.editMessageText(`✅ ایدئولوژی ${country.getIdeologyInfo().name} انتخاب شد!\n\nکشور شما رسماً تأسیس شد.`);
-        } else {
-          await ctx.answerCbQuery('❌ شرایط انتخاب این ایدئولوژی فراهم نیست');
-        }
-        return;
-      }
-
-      if (data.startsWith('org_select_')) {
-        const orgId = data.replace('org_select_', '');
-        const org = this.gameState.getOrganizationById(orgId);
-        if (!org) {
-          return ctx.answerCbQuery('❌ سازمان یافت نشد');
-        }
-
-        if (!user.countryId) {
-          return ctx.answerCbQuery('❌ برای عضویت در سازمان باید عضو کشور باشید');
-        }
-
-        const isPresident = org.presidentCountryId === user.countryId;
-        const isMember = org.memberCountries.includes(user.countryId);
-
-        if (!isMember) {
-          org.addMember(user.countryId);
-        }
-
-        await ctx.editMessageText(
-          `📋 اطلاعات سازمان ${org.name}\n\n` +
-          `📝 ${org.description}\n` +
-          `👥 اعضا: ${org.memberCountries.length}\n` +
-          `💰 بودجه: ${org.budget}\n` +
-          `🏆 کشور رئیس: ${org.presidentCountryId ? 'دارد' : 'ندارد'}\n\n` +
-          `شما می‌توانید کمک مالی کنید تا کشور شما ریاست را بدست آورد.`,
-          { reply_markup: organizationKeyboard(org.id, isPresident).reply_markup }
-        );
-        return;
-      }
-
-      ctx.answerCbQuery('در حال توسعه...');
     });
 
-    // Message handler for menu buttons
     this.bot.on('text', async (ctx) => {
-      const user = this.gameState.getUserByTelegramId(ctx.from.id);
-      if (!user) return;
-
       const text = ctx.message.text;
+      const userId = ctx.from.id.toString();
+      const user = gameState.getUserByTelegramId(userId);
 
       switch (text) {
         case '👤 پروفایل':
-          await ctx.reply('لطفاً از دستور /profile استفاده کنید');
+          await this.showProfile(ctx, user);
           break;
-
-        case '🏥 بیمارستان':
-          await ctx.reply('لطفاً از دستور /hospital استفاده کنید');
+        case '🏠 کشور من':
+          await this.showCountry(ctx, user);
           break;
-
-        case '🏛️ کشور':
-          if (!user.countryId) {
-            await ctx.reply('❌ شما عضو هیچ کشوری نیستید.\n\nاز دستور /create_country یا /join_country استفاده کنید.');
-          } else {
-            const country = this.gameState.getCountryById(user.countryId);
-            const isLeader = country && country.leaderId === user.id;
-            
-            let countryText = `🏛️ اطلاعات کشور ${country.name}\n\n`;
-            countryText += `🎭 ایدئولوژی: ${country.getIdeologyInfo()?.name || 'موقت'}\n`;
-            countryText += `👑 رهبر: ${country.leaderRole}\n`;
-            countryText += `👥 شهروندان: ${country.citizens.length}\n`;
-            countryText += `💰 خزانه: ${country.treasury}\n`;
-            countryText += `💱 واحد پول: ${country.currency}\n`;
-            countryText += `📊 رضایت: ${country.happiness}%\n`;
-            countryText += `📈 ثبات: ${country.stability}%\n`;
-            countryText += `🎖️ ارتش: ${country.army.soldiers} سرباز\n`;
-
-            await ctx.reply(countryText, {
-              reply_markup: isLeader ? countryLeaderKeyboard.reply_markup : countryCitizenKeyboard.reply_markup
-            });
-          }
+        case '💼 اقتصاد':
+          await ctx.reply('💼 منوی اقتصاد:', { ...keyboards.economyMenu() });
           break;
-
-        case '🌍 سازمان‌ها':
-          await ctx.reply('لطفاً از دستور /organizations استفاده کنید');
+        case '⚔️ نظامی':
+          await ctx.reply('⚔️ منوی نظامی:', { ...keyboards.militaryMenu() });
           break;
-
-        case '👨‍👩‍👧‍👦 خانواده':
-          await ctx.reply('بخش خانواده در حال توسعه...\n\nامکانات آینده:\n- ازدواج\n- بچه‌دار شدن\n- مدیریت خانواده', {
-            reply_markup: familyKeyboard.reply_markup
-          });
+        case '🏛️ دولت':
+          await ctx.reply('🏛️ منوی دولت:', { ...keyboards.governmentMenu() });
           break;
-
-        case '⚖️ دادگاه':
-          await ctx.reply('بخش دادگاه در حال توسعه...', {
-            reply_markup: courtKeyboard.reply_markup
-          });
+        case '🌍 دیپلماسی':
+          await ctx.reply('🌍 منوی دیپلماسی:', { ...keyboards.diplomacyMenu() });
           break;
-
-        case '⚔️ نبرد':
-          await ctx.reply('بخش نبرد در حال توسعه...', {
-            reply_markup: battleKeyboard.reply_markup
-          });
-          break;
-
         case '🦸 قهرمانان':
-          if (!user.powerPath) {
-            await ctx.reply('🦸 مسیر قدرت خود را انتخاب کنید:\n\nقدرت از طریق آموزش در مدارس جادوگری، دانشگاه‌ها، یا کشف توانایی‌های ذاتی بدست می‌آید.', {
-              reply_markup: powerPathKeyboard.reply_markup
-            });
-          } else {
-            await ctx.reply(`مسیر قدرت شما: ${user.powerPath}\nسطح: ${user.powerLevel}\nفракция: ${user.faction || 'انتخاب نشده'}`);
-          }
+          await this.showHeroMenu(ctx, user);
           break;
-
-        case '🔄 تولد مجدد':
-          if (user.isAlive) {
-            await ctx.reply('❌ شما هنوز زنده هستید!');
-          } else {
-            await ctx.reply('انتخاب کنید:', { reply_markup: rebirthKeyboard.reply_markup });
-          }
+        case '⚕️ سلامت':
+          await ctx.reply('⚕️ وضعیت سلامت شما:', { ...keyboards.hospitalMenu() });
           break;
-
-        case '❓ راهنما':
-          await ctx.reply('/help را بزنید');
+        case '👨‍👩‍👧 خانواده':
+          await ctx.reply('👨‍👩‍👧 منوی خانواده:', { ...keyboards.familyMenu() });
           break;
-
+        case '🎓 آموزش':
+          await this.showEducationMenu(ctx, user);
+          break;
+        case '⚖️ عدالت':
+          await ctx.reply('⚖️ منوی عدالت:', { ...keyboards.policeMenu() });
+          break;
+        case '🗺️ نقشه جهان':
+          await this.showWorldMap(ctx, user);
+          break;
         default:
-          break;
+          await ctx.reply('لطفاً از دکمه‌های منو استفاده کنید.');
       }
     });
+
+    this.bot.catch((err) => {
+      console.error('Bot error:', err);
+    });
+  }
+
+  async handleCountrySelection(ctx, data, existingUser) {
+    const countryMap = {
+      'country_iran': { name: 'ایران', code: 'IR', capital: 'تهران' },
+      'country_usa': { name: 'آمریکا', code: 'US', capital: 'واشینگتن' },
+      'country_russia': { name: 'روسیه', code: 'RU', capital: 'مسکو' },
+      'country_china': { name: 'چین', code: 'CN', capital: 'پکن' },
+      'country_uk': { name: 'انگلیس', code: 'GB', capital: 'لندن' },
+      'country_france': { name: 'فرانسه', code: 'FR', capital: 'پاریس' },
+      'country_germany': { name: 'آلمان', code: 'DE', capital: 'برلین' },
+      'country_japan': { name: 'ژاپن', code: 'JP', capital: 'توکیو' },
+      'country_saudi': { name: 'عربستان', code: 'SA', capital: 'ریاض' },
+      'country_turkey': { name: 'ترکیه', code: 'TR', capital: 'آنکارا' },
+      'country_india': { name: 'هند', code: 'IN', capital: 'دهلی' },
+      'country_brazil': { name: 'برزیل', code: 'BR', capital: 'برازیلیا' }
+    };
+
+    const selected = countryMap[data];
+    
+    if (selected) {
+      let country = gameState.countries.get(data.replace('country_', ''));
+      
+      if (!country) {
+        country = new Country({
+          id: data.replace('country_', ''),
+          name: selected.name,
+          code: selected.code,
+          capital: selected.capital
+        });
+        gameState.addCountry(country);
+      }
+
+      if (existingUser) {
+        existingUser.countryId = country.id;
+        gameState.updateUser(existingUser);
+      }
+
+      await ctx.answerCbQuery();
+      await ctx.editMessageText(
+        `✅ کشور شما با موفقیت انتخاب شد!\n\n` +
+        `🇱🇷 ${selected.name}\n` +
+        `🏛️ پایتخت: ${selected.capital}\n` +
+        `💰 واحد پول: دلار\n\n` +
+        `اکنون می‌توانید بازی را شروع کنید!`,
+        { ...keyboards.mainMenu() }
+      );
+      
+      await gameState.save();
+    }
+  }
+
+  async showProfile(ctx, user) {
+    const statusEmoji = { 'alive': '✅', 'critical': '⚠️', 'dead': '💀' };
+    const profileText = `👤 **پروفایل کاربری**\n\n` +
+      `🆔 شناسه: \`${user.id}\`\n` +
+      `👤 نام: ${user.firstName} ${user.lastName || ''}\n` +
+      `📍 کشور: ${user.countryId || 'ندارد'}\n` +
+      `❤️ سلامت: ${user.health.hp}/${user.health.maxHp}\n` +
+      `💰 موجودی: $${user.wallet.balance}\n` +
+      `💼 شغل: ${user.job.hasJob ? user.job.position : 'بیکار'}\n` +
+      `🎓 تحصیلات: ${user.education.level}\n` +
+      `🦸 قهرمان: ${user.heroData.isHero ? 'بله' : user.heroData.isVillain ? 'شرور' : 'خیر'}\n` +
+      `وضعیت: ${statusEmoji[user.status]} ${user.status}\n`;
+
+    await ctx.reply(profileText, { parse_mode: 'Markdown', ...keyboards.profileMenu() });
+  }
+
+  async showProfileStats(ctx, user) {
+    const stats = `📊 **آمار کامل**\n\n` +
+      `سن: ${user.age} سال\n` +
+      `سابقه جنایی: ${user.criminalRecord.length} مورد\n` +
+      `تعداد تراکنش‌ها: ${user.wallet.transactions.length}\n` +
+      `خانواده: ${user.familyId ? 'دارد' : 'ندارد'}\n` +
+      `فرزندان: ${user.childIds.length}\n`;
+    await ctx.answerCbQuery(stats, { show_alert: true });
+  }
+
+  async showCountry(ctx, user) {
+    if (!user.countryId) {
+      await ctx.reply('❌ شما هنوز کشوری ندارید.', { ...keyboards.createCountry() });
+      return;
+    }
+    const country = gameState.getCountry(user.countryId);
+    if (!country) {
+      await ctx.reply('❌ کشور یافت نشد.');
+      return;
+    }
+    const countryText = `🏠 **کشور شما**\n\n` +
+      `🇱🇷 ${country.name}\n` +
+      `🏛️ پایتخت: ${country.capital}\n` +
+      `👥 جمعیت: ${country.population}\n` +
+      `💰 خزانه: $${country.economy.treasury}\n` +
+      `🎖️ ارتش: ${country.military.active} نفر\n` +
+      `⚔️ در حال جنگ: ${country.military.isAtWar ? 'بله' : 'خیر'}\n`;
+    await ctx.reply(countryText, { parse_mode: 'Markdown', ...keyboards.governmentMenu() });
+  }
+
+  async showHeroMenu(ctx, user) {
+    if (user.heroData.isHero || user.heroData.isVillain) {
+      await ctx.reply(
+        `🦸 وضعیت قهرمانی شما:\n\n` +
+        `مسیر: ${user.heroData.path || 'ندارد'}\n` +
+        `قدرت: ${user.heroData.powerLevel}\n` +
+        `توانایی‌ها: ${user.heroData.powers.join(', ') || 'ندارد'}\n` +
+        `شهرت: ${user.heroData.reputation}`
+      );
+    } else {
+      await ctx.reply('🦸 مسیر قدرت را انتخاب کنید:', { ...keyboards.heroPathMenu() });
+    }
+  }
+
+  async handleHeroPath(ctx, user, path) {
+    await ctx.answerCbQuery();
+    await ctx.editMessageText(
+      `🦸 مسیر ${path} را انتخاب کردید!\n\nجانب خود را انتخاب کنید:`,
+      { ...keyboards.factionMenu(path) }
+    );
+  }
+
+  async handleDeclareWar(ctx, user) {
+    const countries = Array.from(gameState.countries.values());
+    if (countries.length < 2) {
+      await ctx.answerCbQuery('❌ کشورهای کافی وجود ندارد!', { show_alert: true });
+      return;
+    }
+    const enemyCountries = countries.filter(c => c.id !== user.countryId);
+    const keyboard = enemyCountries.map(c => [Markup.button.callback(`⚔️ ${c.name}`, `war_confirm_${c.id}`)]);
+    keyboard.push([Markup.button.callback('❌ انصراف', 'back_main')]);
+    await ctx.editMessageText('⚔️ کدام کشور را هدف قرار می‌دهید?', { reply_markup: { inline_keyboard: keyboard } });
+  }
+
+  async handleWarConfirmation(ctx, user, data) {
+    const targetCountryId = data.replace('war_confirm_', '');
+    const targetCountry = gameState.getCountry(targetCountryId);
+    const attackerCountry = gameState.getCountry(user.countryId);
+
+    if (!targetCountry || !attackerCountry) {
+      await ctx.answerCbQuery('❌ کشور یافت نشد!', { show_alert: true });
+      return;
+    }
+
+    attackerCountry.declareWar(targetCountryId);
+    targetCountry.declareWar(attackerCountry.id);
+    gameState.updateCountry(attackerCountry);
+    gameState.updateCountry(targetCountry);
+    await gameState.save();
+
+    await ctx.editMessageText(
+      `⚔️ **جنگ اعلام شد!**\n\n` +
+      `${attackerCountry.name} به ${targetCountry.name} اعلام جنگ کرد!\n\n` +
+      `پیامدها:\n- تلفات نظامی و غیرنظامی\n- آسیب اقتصادی\n- واکنش جهانی`,
+      { parse_mode: 'Markdown', ...keyboards.attackTypeMenu(targetCountryId) }
+    );
+  }
+
+  async showTreaties(ctx, user) {
+    if (!user.countryId) {
+      await ctx.answerCbQuery('❌ شما کشوری ندارید!', { show_alert: true });
+      return;
+    }
+    const country = gameState.getCountry(user.countryId);
+    const treaties = country?.diplomacy?.treaties || [];
+    if (treaties.length === 0) {
+      await ctx.answerCbQuery('📜 هیچ معاهده‌ای وجود ندارد.', { show_alert: true });
+    } else {
+      const treatyList = treaties.map(t => `• ${t.type} با کشور ${t.withCountry}`).join('\n');
+      await ctx.answerCbQuery(`📜 معاهدات:\n\n${treatyList}`, { show_alert: true });
+    }
+  }
+
+  async showEducationMenu(ctx, user) {
+    const schools = [
+      { id: 'magic_school', name: 'مدرسه جادوگری', fee: 500, emoji: '🔮' },
+      { id: 'tech_uni', name: 'دانشگاه تکنولوژی', fee: 1000, emoji: '🤖' },
+      { id: 'martial_academy', name: 'آکادمی رزمی', fee: 300, emoji: '🥋' },
+      { id: 'talent_center', name: 'مرکز استعداد', fee: 200, emoji: '⚡' }
+    ];
+    await ctx.reply('🎓 انتخاب مدرسه:', { ...keyboards.schoolMenu(schools) });
+  }
+
+  async showWorldMap(ctx, user) {
+    const countries = Array.from(gameState.countries.values());
+    if (countries.length === 0) {
+      await ctx.reply('🗺️ هنوز کشوری ایجاد نشده است.');
+      return;
+    }
+    let mapText = '🗺️ **نقشه جهان**\n\n';
+    countries.forEach(country => {
+      const warStatus = country.military.isAtWar ? '⚔️' : '🕊️';
+      mapText += `${warStatus} **${country.name}** - جمعیت: ${country.population}\n`;
+    });
+    await ctx.reply(mapText, { parse_mode: 'Markdown' });
+  }
+
+  start() {
+    this.bot.launch();
+    console.log('🤖 Bot started successfully!');
+    process.once('SIGINT', () => this.bot.stop('SIGINT'));
+    process.once('SIGTERM', () => this.bot.stop('SIGTERM'));
   }
 }
 

@@ -1,346 +1,307 @@
 /**
- * Country Model - نت‌رین سایبراسفیر
- * Advanced political system with ideology evolution
+ * Xymetron Core - Country Model
+ * Handles country management, government, economy, and diplomacy
  */
 
-const { v4: uuidv4 } = require('uuid');
-
-// Political ideologies available after reaching member threshold
-const IDEOLOGIES = {
-  DEMOCRACY: {
-    name: 'دموکراسی',
-    description: 'حکومت مردم بر مردم - انتخابات آزاد',
-    minMembers: 10,
-    features: ['elections', 'parliament', 'multi_party'],
-    taxRate: 0.15,
-    citizenRights: ['vote', 'free_speech', 'assembly']
-  },
-  MONARCHY: {
-    name: 'پادشاهی',
-    description: 'حکومت پادشاه - موروثی',
-    minMembers: 5,
-    features: ['royal_family', 'nobility', 'traditional_laws'],
-    taxRate: 0.20,
-    citizenRights: ['petition', 'trade']
-  },
-  COMMUNISM: {
-    name: 'کمونیسم',
-    description: 'جامعه بی‌طبقه - مالکیت عمومی',
-    minMembers: 8,
-    features: ['state_ownership', 'planned_economy', 'equality'],
-    taxRate: 0.30,
-    citizenRights: ['work', 'housing', 'healthcare']
-  },
-  FASCISM: {
-    name: 'فاشیسم',
-    description: 'حکومت اقتدارگرا - ملی‌گرایی شدید',
-    minMembers: 7,
-    features: ['single_party', 'militarism', 'censorship'],
-    taxRate: 0.25,
-    citizenRights: ['duty', 'military_service']
-  },
-  THEOCRACY: {
-    name: 'تئوکراسی',
-    description: 'حکومت مذهبی - قوانین الهی',
-    minMembers: 6,
-    features: ['religious_law', 'clergy_rule', 'sacred_texts'],
-    taxRate: 0.18,
-    citizenRights: ['worship', 'religious_education']
-  },
-  ANARCHY: {
-    name: 'آنارشی',
-    description: 'بدون حکومت - آزادی مطلق',
-    minMembers: 3,
-    features: ['no_government', 'voluntary_association', 'direct_action'],
-    taxRate: 0,
-    citizenRights: ['absolute_freedom']
-  }
-};
-
-// Government roles based on ideology
-const ROLES = {
-  DEMOCRACY: ['رئیس‌جمهور', 'نخست‌وزیر', 'نماینده مجلس', 'وزیر', 'شهردار'],
-  MONARCHY: ['پادشاه', 'ملکه', 'شاهزاده', 'دوک', 'اشراف‌زاده'],
-  COMMUNISM: ['دبیرکل', 'کمیته مرکزی', 'کارگر نمونه', 'کمیسر'],
-  FASCISM: ['پیشوا', 'فرمانده حزب', 'وزیر تبلیغات', 'رهبر جوانان'],
-  THEOCRACY: ['رهبر مذهبی', 'آیت‌الله', 'روحانی', 'قاضی شرع'],
-  ANARCHY: ['همیار', 'هماهنگ‌کننده', 'داوطلب']
-};
-
 class Country {
-  constructor(name, founderId, groupId = null) {
-    this.id = uuidv4();
-    this.name = name;
-    this.founderId = founderId;
-    this.groupId = groupId; // Telegram group ID if created in group
+  constructor(data = {}) {
+    this.id = data.id || `country_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    this.name = data.name || 'Unnamed Country';
+    this.code = data.code || 'UC';
+    this.capital = data.capital || 'Unknown City';
+    this.population = data.population || 0;
+    this.citizenIds = data.citizenIds || [];
     
-    // Political system
-    this.ideology = null; // Will be set when threshold reached
-    this.governmentType = 'provisional'; // provisional, established
-    this.constitution = [];
-    this.laws = [];
-    
-    // Leadership
-    this.leaderId = founderId;
-    this.leaderRole = 'رئیس موقت';
-    this.cabinet = {}; // role -> userId
-    this.parliament = [];
-    
-    // Population
-    this.citizens = [founderId];
-    this.residents = [];
-    this.refugees = [];
-    this.minCitizensForIdeology = 5; // Default threshold
+    // Government
+    this.governmentType = data.governmentType || 'republic'; // republic, monarchy, dictatorship, etc.
+    this.leader = data.leader || {
+      userId: null,
+      title: 'President',
+      electedAt: null,
+      termEnds: null
+    };
+    this.ministers = data.ministers || {
+      defense: null,
+      economy: null,
+      health: null,
+      justice: null,
+      foreign: null,
+      education: null
+    };
     
     // Economy
-    this.treasury = 0;
-    this.currency = `${name} Coin`;
-    this.taxRate = 0.1; // Default 10%
-    this.gdp = 0;
-    this.unemploymentRate = 0;
+    this.economy = {
+      currency: data.currency || 'USD',
+      currencySymbol: data.currencySymbol || '$',
+      gdp: data.gdp || 0,
+      treasury: data.treasury || 0,
+      taxRate: data.taxRate || 0.15, // 15% default
+      inflation: data.inflation || 0.02,
+      unemployment: data.unemployment || 0.05,
+      companies: data.companies || [],
+      banks: data.banks || []
+    };
     
     // Military
-    this.army = {
-      soldiers: 0,
-      tanks: 0,
-      aircraft: 0,
-      navy: 0,
-      budget: 0,
-      generalId: null
+    this.military = {
+      active: data.militaryActive || 0,
+      reserve: data.militaryReserve || 0,
+      units: data.units || [],
+      bases: data.bases || [],
+      weapons: data.weapons || [],
+      budget: data.militaryBudget || 0,
+      isAtWar: false,
+      enemies: data.enemies || [],
+      allies: data.allies || []
     };
     
-    // International relations
-    this.allies = [];
-    this.enemies = [];
-    this.wars = [];
-    this.treaties = [];
+    // Diplomacy
+    this.diplomacy = {
+      treaties: data.treaties || [],
+      alliances: data.alliances || [],
+      sanctions: data.sanctions || [],
+      visaFreeCountries: data.visaFree || [],
+      embassies: data.embassies || {},
+      internationalOrgs: data.internationalOrgs || []
+    };
     
-    // Social stats
-    this.happiness = 50; // 0-100
-    this.stability = 75; // 0-100
-    this.corruption = 10; // 0-100 (lower is better)
+    // Justice System
+    this.justice = {
+      courts: data.courts || [],
+      prisons: data.prisons || [],
+      policeForce: data.policeForce || 0,
+      crimeRate: data.crimeRate || 0.05,
+      laws: data.laws || []
+    };
     
-    // Game state
-    this.createdAt = Date.now();
-    this.lastElectionAt = null;
-    this.electionInterval = 7 * 24 * 60 * 60 * 1000; // 7 days in ms
+    // Health System
+    this.health = {
+      hospitals: data.hospitals || [],
+      publicHospitals: data.publicHospitals || [],
+      privateHospitals: data.privateHospitals || [],
+      healthcareBudget: data.healthcareBudget || 0,
+      averageLifeExpectancy: data.lifeExpectancy || 75
+    };
+    
+    // Education
+    this.education = {
+      schools: data.schools || [],
+      universities: data.universities || [],
+      literacyRate: data.literacyRate || 0.85,
+      educationBudget: data.educationBudget || 0
+    };
+    
+    // Territory
+    this.territory = {
+      regions: data.regions || [],
+      cities: data.cities || [],
+      borders: data.borders || [],
+      contestedAreas: data.contestedAreas || []
+    };
+    
+    // Metadata
+    this.createdAt = data.createdAt || Date.now();
+    this.updatedAt = data.updatedAt || Date.now();
+    this.isActive = data.isActive !== undefined ? data.isActive : true;
   }
-
-  // Check if country can adopt an ideology
-  canAdoptIdeology(ideologyKey) {
-    const ideology = IDEOLOGIES[ideologyKey];
-    if (!ideology) return false;
-    if (this.citizens.length < ideology.minMembers) return false;
-    return true;
-  }
-
-  // Adopt an ideology
-  adoptIdeology(ideologyKey) {
-    if (!this.canAdoptIdeology(ideologyKey)) return false;
-    
-    this.ideology = ideologyKey;
-    this.governmentType = 'established';
-    this.taxRate = IDEOLOGIES[ideologyKey].taxRate;
-    
-    // Set initial leader role based on ideology
-    const roles = ROLES[ideologyKey];
-    this.leaderRole = roles[0]; // Highest role
-    
-    return true;
-  }
-
-  // Add citizen
-  addCitizen(userId, status = 'citizen') {
-    if (!this.citizens.includes(userId)) {
-      this.citizens.push(userId);
-      
-      // Check if we can now adopt an ideology
-      if (!this.ideology && this.citizens.length >= this.minCitizensForIdeology) {
-        return { message: 'کشور به حد نصاب رسیده است! می‌توانید ایدئولوژی انتخاب کنید.', canChoose: true };
-      }
+  
+  // Citizen Management
+  addCitizen(userId) {
+    if (!this.citizenIds.includes(userId)) {
+      this.citizenIds.push(userId);
+      this.population++;
+      return true;
     }
-    return { message: 'عضو اضافه شد', canChoose: false };
+    return false;
   }
-
-  // Remove citizen
+  
   removeCitizen(userId) {
-    const index = this.citizens.indexOf(userId);
+    const index = this.citizenIds.indexOf(userId);
     if (index > -1) {
-      this.citizens.splice(index, 1);
-      // Also remove from any government positions
-      for (const role in this.cabinet) {
-        if (this.cabinet[role] === userId) {
-          delete this.cabinet[role];
-        }
-      }
-      this.parliament = this.parliament.filter(id => id !== userId);
-      
-      // If leader removed, need new election
-      if (userId === this.leaderId) {
-        this.leaderId = null;
-        this.leaderRole = 'موقت';
-      }
+      this.citizenIds.splice(index, 1);
+      this.population--;
+      return true;
     }
+    return false;
   }
-
-  // Set government role
-  setGovernmentRole(role, userId) {
-    const allowedRoles = this.ideology ? ROLES[this.ideology] : ['رئیس موقت'];
-    if (!allowedRoles.includes(role)) return false;
-    
-    this.cabinet[role] = userId;
-    
-    // If setting the highest role, update leader
-    if (role === allowedRoles[0]) {
-      this.leaderId = userId;
-      this.leaderRole = role;
-    }
-    
-    return true;
-  }
-
-  // Collect taxes from citizens
-  collectTaxes(userBalances) {
-    let totalCollected = 0;
-    const taxAmounts = {};
-    
-    this.citizens.forEach(citizenId => {
-      const balance = userBalances[citizenId] || 0;
-      const tax = Math.floor(balance * this.taxRate);
-      if (tax > 0) {
-        taxAmounts[citizenId] = tax;
-        totalCollected += tax;
-      }
-    });
-    
-    this.treasury += totalCollected;
-    return { collected: totalCollected, details: taxAmounts };
-  }
-
-  // Military methods
-  recruitSoldier(userId) {
-    this.army.soldiers++;
-    return true;
-  }
-
-  buyEquipment(type, amount) {
-    const costs = {
-      tanks: 1000,
-      aircraft: 2000,
-      navy: 1500
-    };
-    
-    const cost = costs[type] * amount;
-    if (this.treasury >= cost) {
-      this.treasury -= cost;
-      this.army[type] += amount;
-      return { success: true, cost };
-    }
-    return { success: false, cost };
-  }
-
-  // Declare war
-  declareWar(targetCountryId, reason) {
-    const war = {
-      id: uuidv4(),
-      targetId: targetCountryId,
-      startedAt: Date.now(),
-      reason: reason,
-      casualties: { attackers: 0, defenders: 0 },
-      status: 'active'
-    };
-    
-    this.wars.push(war);
-    return war;
-  }
-
-  // End war
-  endWar(warId, winnerId, treaty = null) {
-    const warIndex = this.wars.findIndex(w => w.id === warId);
-    if (warIndex > -1) {
-      this.wars[warIndex].status = 'ended';
-      this.wars[warIndex].endedAt = Date.now();
-      this.wars[warIndex].winner = winnerId;
-      if (treaty) {
-        this.treaties.push(treaty);
-      }
-    }
-  }
-
-  // Create law
-  createLaw(title, description, penalty = 0) {
-    const law = {
-      id: uuidv4(),
+  
+  // Government
+  setLeader(userId, title = 'President', termYears = 4) {
+    this.leader = {
+      userId,
       title,
-      description,
-      penalty, // Fine amount
-      createdAt: Date.now(),
-      createdBy: this.leaderId
+      electedAt: Date.now(),
+      termEnds: Date.now() + (termYears * 365 * 24 * 60 * 60 * 1000)
+    };
+  }
+  
+  setMinister(position, userId) {
+    if (this.ministers.hasOwnProperty(position)) {
+      this.ministers[position] = userId;
+      return true;
+    }
+    return false;
+  }
+  
+  // Economy
+  addToTreasury(amount) {
+    this.economy.treasury += amount;
+  }
+  
+  removeFromTreasury(amount) {
+    if (this.economy.treasury >= amount) {
+      this.economy.treasury -= amount;
+      return true;
+    }
+    return false;
+  }
+  
+  collectTaxes(amount) {
+    this.addToTreasury(amount);
+  }
+  
+  // Military
+  declareWar(targetCountryId) {
+    if (!this.military.enemies.includes(targetCountryId)) {
+      this.military.enemies.push(targetCountryId);
+      this.military.isAtWar = true;
+      return true;
+    }
+    return false;
+  }
+  
+  makePeace(targetCountryId) {
+    const index = this.military.enemies.indexOf(targetCountryId);
+    if (index > -1) {
+      this.military.enemies.splice(index, 1);
+      if (this.military.enemies.length === 0) {
+        this.military.isAtWar = false;
+      }
+      return true;
+    }
+    return false;
+  }
+  
+  formAlliance(targetCountryId) {
+    if (!this.military.allies.includes(targetCountryId)) {
+      this.military.allies.push(targetCountryId);
+      return true;
+    }
+    return false;
+  }
+  
+  // Diplomacy
+  signTreaty(otherCountryId, treatyData) {
+    const treaty = {
+      id: `treaty_${Date.now()}`,
+      withCountry: otherCountryId,
+      type: treatyData.type, // 'peace', 'trade', 'defense', 'visa_free'
+      terms: treatyData.terms,
+      signedAt: Date.now(),
+      expiresAt: treatyData.expiresAt || null,
+      isActive: true
     };
     
-    this.laws.push(law);
-    return law;
+    this.diplomacy.treaties.push(treaty);
+    return treaty;
   }
-
-  // Get available roles for current ideology
-  getAvailableRoles() {
-    if (!this.ideology) {
-      return ['رئیس موقت'];
+  
+  grantVisaFreeAccess(countryId) {
+    if (!this.diplomacy.visaFreeCountries.includes(countryId)) {
+      this.diplomacy.visaFreeCountries.push(countryId);
+      return true;
     }
-    return ROLES[this.ideology];
+    return false;
   }
-
-  // Get ideology info
-  getIdeologyInfo() {
-    if (!this.ideology) return null;
-    return IDEOLOGIES[this.ideology];
+  
+  imposeSanctions(targetCountryId, sanctionData) {
+    const sanction = {
+      id: `sanction_${Date.now()}`,
+      target: targetCountryId,
+      type: sanctionData.type, // 'economic', 'military', 'travel'
+      severity: sanctionData.severity || 'medium',
+      startedAt: Date.now(),
+      endsAt: sanctionData.endsAt || null,
+      isActive: true
+    };
+    
+    this.diplomacy.sanctions.push(sanction);
+    return sanction;
   }
-
-  // Get all available ideologies that can be adopted
-  getAvailableIdeologies() {
-    const available = [];
-    for (const key in IDEOLOGIES) {
-      if (this.citizens.length >= IDEOLOGIES[key].minMembers) {
-        available.push({
-          key,
-          ...IDEOLOGIES[key]
-        });
-      }
+  
+  joinInternationalOrg(orgId) {
+    if (!this.diplomacy.internationalOrgs.includes(orgId)) {
+      this.diplomacy.internationalOrgs.push(orgId);
+      return true;
     }
-    return available;
+    return false;
   }
-
-  // Status summary
-  getStatus() {
+  
+  // Justice
+  buildPrison(prisonData) {
+    const prison = {
+      id: `prison_${Date.now()}`,
+      name: prisonData.name,
+      capacity: prisonData.capacity || 100,
+      currentInmates: 0,
+      securityLevel: prisonData.securityLevel || 'medium',
+      location: prisonData.location
+    };
+    
+    this.justice.prisons.push(prison);
+    return prison;
+  }
+  
+  // Health
+  buildHospital(hospitalData) {
+    const hospital = {
+      id: `hospital_${Date.now()}`,
+      name: hospitalData.name,
+      type: hospitalData.type, // 'public', 'private'
+      capacity: hospitalData.capacity || 50,
+      currentPatients: 0,
+      location: hospitalData.location,
+      specialties: hospitalData.specialties || []
+    };
+    
+    this.health.hospitals.push(hospital);
+    if (hospital.type === 'public') {
+      this.health.publicHospitals.push(hospital);
+    } else {
+      this.health.privateHospitals.push(hospital);
+    }
+    
+    return hospital;
+  }
+  
+  // Serialization
+  toJSON() {
     return {
       id: this.id,
       name: this.name,
-      ideology: this.ideology ? IDEOLOGIES[this.ideology].name : 'موقت',
+      code: this.code,
+      capital: this.capital,
+      population: this.population,
+      citizenIds: this.citizenIds,
       governmentType: this.governmentType,
-      leader: this.leaderId,
-      leaderRole: this.leaderRole,
-      citizens: this.citizens.length,
-      treasury: this.treasury,
-      currency: this.currency,
-      army: this.army,
-      allies: this.allies.length,
-      enemies: this.enemies.length,
-      wars: this.wars.filter(w => w.status === 'active').length,
-      happiness: this.happiness,
-      stability: this.stability,
-      laws: this.laws.length
+      leader: this.leader,
+      ministers: this.ministers,
+      economy: this.economy,
+      military: this.military,
+      diplomacy: this.diplomacy,
+      justice: this.justice,
+      health: this.health,
+      education: this.education,
+      territory: this.territory,
+      createdAt: this.createdAt,
+      updatedAt: Date.now(),
+      isActive: this.isActive
     };
   }
-
-  toJSON() {
-    return { ...this };
-  }
-
+  
   static fromJSON(data) {
-    const country = new Country(data.name, data.founderId, data.groupId);
-    Object.assign(country, data);
-    return country;
+    return new Country(data);
   }
 }
 
-module.exports = { Country, IDEOLOGIES, ROLES };
+module.exports = Country;

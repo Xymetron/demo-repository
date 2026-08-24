@@ -7,12 +7,12 @@ node_modules/
 .env.local
 *.env.*
 
-# IDE and editor files
-.vscode/
-.idea/
-*.swp
-*.swo
+# Logs
+*.log
+
+# Temporary files
 *.tmp
+*.swp
 
 # Logs
 *.log
@@ -22,7 +22,7 @@ dist/
 build/
 target/
 
-# Python related (if any Python in project)
+# Python cache
 __pycache__/
 *.pyc
 *.pyo
@@ -49,12 +49,39 @@ coverage.xml
 .svn/
 !.svn/
 
+# IDE files
+.vscode/
+.idea/
+
 # OS generated files
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
 Thumbs.db
+
+# Package lock files (already in repo but good to have as backup)
+package-lock.json
+yarn.lock
+
+# Compression files
+*.zip
+*.gz
+*.tar
+*.tgz
+*.bz2
+*.xz
+*.7z
+*.rar
+*.zst
+*.lz4
+*.lzh
+*.cab
+*.arj
+*.rpm
+*.deb
+*.Z
+*.lz
+*.lzo
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+*.tar.zst
 ```

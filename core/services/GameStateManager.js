@@ -9,6 +9,8 @@ const User = require('../models/User');
 const { Country, IDEOLOGIES, ROLES } = require('../models/Country');
 const { Family, Orphanage } = require('../models/Family');
 const { InternationalOrganization, PREDEFINED_ORGS } = require('../models/Organization');
+const { Company, COMPANY_TYPES, JOB_POSITIONS } = require('../models/Company');
+const { School, SCHOOL_TYPES } = require('../models/School');
 
 class GameStateManager {
   constructor(dataPath = './data/json') {
@@ -18,14 +20,16 @@ class GameStateManager {
     this.families = [];
     this.orphanages = [];
     this.organizations = [];
+    this.companies = [];
+    this.schools = [];
     this.groupToCountryMap = {}; // telegramGroupId -> countryId
     this.telegramIdToUserIdMap = {}; // telegramId -> userId
-    
+
     // Ensure data directory exists
     if (!fs.existsSync(this.dataPath)) {
       fs.mkdirSync(this.dataPath, { recursive: true });
     }
-    
+
     this.loadState();
   }
 
@@ -37,6 +41,8 @@ class GameStateManager {
       const familiesFile = path.join(this.dataPath, 'families.json');
       const orphanagesFile = path.join(this.dataPath, 'orphanages.json');
       const organizationsFile = path.join(this.dataPath, 'organizations.json');
+      const companiesFile = path.join(this.dataPath, 'companies.json');
+      const schoolsFile = path.join(this.dataPath, 'schools.json');
       const groupMapFile = path.join(this.dataPath, 'groupMap.json');
 
       if (fs.existsSync(usersFile)) {
@@ -83,11 +89,21 @@ class GameStateManager {
         });
       }
 
+      if (fs.existsSync(companiesFile)) {
+        const data = JSON.parse(fs.readFileSync(companiesFile, 'utf8'));
+        this.companies = data.map(c => Company.fromJSON(c));
+      }
+
+      if (fs.existsSync(schoolsFile)) {
+        const data = JSON.parse(fs.readFileSync(schoolsFile, 'utf8'));
+        this.schools = data.map(s => School.fromJSON(s));
+      }
+
       if (fs.existsSync(groupMapFile)) {
         this.groupToCountryMap = JSON.parse(fs.readFileSync(groupMapFile, 'utf8'));
       }
 
-      console.log(`✅ بارگذاری وضعیت بازی: ${Object.keys(this.users).length} کاربر، ${this.countries.length} کشور، ${this.organizations.length} سازمان`);
+      console.log(`✅ بارگذاری وضعیت بازی: ${Object.keys(this.users).length} کاربر، ${this.countries.length} کشور، ${this.organizations.length} سازمان، ${this.companies.length} شرکت، ${this.schools.length} مدرسه`);
     } catch (error) {
       console.error('❌ خطا در بارگذاری وضعیت:', error.message);
       // Initialize with default organizations on error
@@ -121,6 +137,14 @@ class GameStateManager {
       fs.writeFileSync(
         path.join(this.dataPath, 'organizations.json'),
         JSON.stringify(this.organizations, null, 2)
+      );
+      fs.writeFileSync(
+        path.join(this.dataPath, 'companies.json'),
+        JSON.stringify(this.companies, null, 2)
+      );
+      fs.writeFileSync(
+        path.join(this.dataPath, 'schools.json'),
+        JSON.stringify(this.schools, null, 2)
       );
       fs.writeFileSync(
         path.join(this.dataPath, 'groupMap.json'),
@@ -176,18 +200,18 @@ class GameStateManager {
   createCountry(name, founderId, groupId = null) {
     const country = new Country(name, founderId, groupId);
     this.countries.push(country);
-    
+
     if (groupId) {
       this.groupToCountryMap[groupId.toString()] = country.id;
     }
-    
+
     // Update founder's country
     const founder = this.getUserById(founderId);
     if (founder) {
       founder.joinCountry(country.id);
       founder.setPoliticalRole('رئیس موقت');
     }
-    
+
     this.saveState();
     return country;
   }
@@ -209,12 +233,12 @@ class GameStateManager {
     const index = this.countries.findIndex(c => c.id === countryId);
     if (index > -1) {
       const country = this.countries[index];
-      
+
       // Remove group mapping
       if (country.groupId) {
         delete this.groupToCountryMap[country.groupId.toString()];
       }
-      
+
       // Remove citizens' country reference
       country.citizens.forEach(citizenId => {
         const citizen = this.getUserById(citizenId);
@@ -222,7 +246,7 @@ class GameStateManager {
           citizen.leaveCountry();
         }
       });
-      
+
       this.countries.splice(index, 1);
       this.saveState();
       return true;
@@ -265,24 +289,99 @@ class GameStateManager {
     return { success: false, message: 'سازمان یافت نشد' };
   }
 
+  // Company methods
+  createCompany(name, ownerId, type = 'PRIVATE', countryId = null) {
+    const company = new Company(name, ownerId, type, countryId);
+    this.companies.push(company);
+    this.saveState();
+    return company;
+  }
+
+  getCompanyById(companyId) {
+    return this.companies.find(c => c.id === companyId) || null;
+  }
+
+  getCompanyByOwner(ownerId) {
+    return this.companies.find(c => c.ownerId === ownerId) || null;
+  }
+
+  getAllCompanies() {
+    return this.companies;
+  }
+
+  deleteCompany(companyId) {
+    const index = this.companies.findIndex(c => c.id === companyId);
+    if (index > -1) {
+      // Fire all employees
+      const company = this.companies[index];
+      company.employees.forEach(emp => {
+        const user = this.getUserById(emp.userId);
+        if (user) {
+          user.setJob(null, 0);
+        }
+      });
+
+      this.companies.splice(index, 1);
+      this.saveState();
+      return true;
+    }
+    return false;
+  }
+
+  // School methods
+  createSchool(name, type, countryId, founderId) {
+    const school = new School(name, type, countryId, founderId);
+    this.schools.push(school);
+    this.saveState();
+    return school;
+  }
+
+  getSchoolById(schoolId) {
+    return this.schools.find(s => s.id === schoolId) || null;
+  }
+
+  getSchoolsByCountry(countryId) {
+    return this.schools.filter(s => s.countryId === countryId);
+  }
+
+  getAllSchools() {
+    return this.schools;
+  }
+
+  deleteSchool(schoolId) {
+    const index = this.schools.findIndex(s => s.id === schoolId);
+    if (index > -1) {
+      // Remove all students
+      const school = this.schools[index];
+      school.students.forEach(student => {
+        // Students keep their skills but are removed from school
+      });
+
+      this.schools.splice(index, 1);
+      this.saveState();
+      return true;
+    }
+    return false;
+  }
+
   // Family methods
   createFamily(parent1Id, parent2Id = null) {
     const family = new Family(parent1Id, parent2Id);
     this.families.push(family);
-    
+
     // Update users
     const parent1 = this.getUserById(parent1Id);
     if (parent1) {
       parent1.familyId = family.id;
     }
-    
+
     if (parent2Id) {
       const parent2 = this.getUserById(parent2Id);
       if (parent2) {
         parent2.familyId = family.id;
       }
     }
-    
+
     this.saveState();
     return family;
   }
@@ -329,6 +428,8 @@ class GameStateManager {
       totalFamilies: this.families.length,
       totalOrphanages: this.orphanages.length,
       totalOrganizations: this.organizations.length,
+      totalCompanies: this.companies.length,
+      totalSchools: this.schools.length,
       usersInGroups: Object.values(this.users).filter(u => u.currentGroupId).length,
       soloPlayers: Object.values(this.users).filter(u => u.playMode === 'solo').length
     };
@@ -340,9 +441,11 @@ class GameStateManager {
     this.countries = [];
     this.families = [];
     this.orphanages = [];
+    this.companies = [];
+    this.schools = [];
     this.groupToCountryMap = {};
     this.telegramIdToUserIdMap = {};
-    
+
     // Reinitialize organizations
     this.organizations = [];
     PREDEFINED_ORGS.forEach(orgData => {
@@ -350,7 +453,7 @@ class GameStateManager {
       org.type = orgData.type;
       this.organizations.push(org);
     });
-    
+
     this.saveState();
     console.log('🔄 تمام داده‌ها ریست شدند');
   }
